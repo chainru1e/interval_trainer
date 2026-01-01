@@ -152,49 +152,66 @@ struct BasicRunningView: View {
     
     // MARK: - Control Buttons
     private var controlButtons: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 14) {
             if workoutManager.isRunning {
                 Button {
-                    workoutManager.recordLap()
-                    HapticHelper.success()
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                        workoutManager.recordLap()
+                        HapticHelper.success()
+                    }
                 } label: {
-                    Image(systemName: "flag.fill")
-                        .font(.system(size: 18))
-                        .frame(width: 44, height: 44)
+                    VStack(spacing: 4) {
+                        Image(systemName: "flag.fill")
+                            .font(.system(size: 20, weight: .semibold))
+                        Text("랩")
+                            .font(.system(size: 10, weight: .semibold))
+                    }
+                    .frame(width: 52, height: 52)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.purple)
+                .accessibilityLabel("랩 기록")
+                .transition(.scale.combined(with: .opacity))
             }
-            
+
             Button {
-                if workoutManager.isRunning {
-                    workoutManager.pauseWorkout()
-                    HapticHelper.click()
-                } else {
-                    workoutManager.resumeWorkout()
-                    HapticHelper.start()
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                    if workoutManager.isRunning {
+                        workoutManager.pauseWorkout()
+                        HapticHelper.click()
+                    } else {
+                        workoutManager.resumeWorkout()
+                        HapticHelper.start()
+                    }
                 }
             } label: {
                 Image(systemName: workoutManager.isRunning ? "pause.fill" : "play.fill")
-                    .font(.system(size: 18))
-                    .frame(width: 44, height: 44)
+                    .font(.system(size: 22, weight: .semibold))
+                    .frame(width: 52, height: 52)
+                    .contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(.borderedProminent)
             .tint(workoutManager.isRunning ? .yellow : .green)
-            
+            .accessibilityLabel(workoutManager.isRunning ? "일시 정지" : "재개")
+
             Button {
-                workoutManager.endWorkout()
-                HapticHelper.stop()
-                showingSummary = true
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                    workoutManager.endWorkout()
+                    HapticHelper.stop()
+                    showingSummary = true
+                }
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 18))
-                    .frame(width: 44, height: 44)
+                    .font(.system(size: 20, weight: .bold))
+                    .frame(width: 52, height: 52)
             }
             .buttonStyle(.borderedProminent)
             .tint(.red)
+            .accessibilityLabel("운동 종료")
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 8)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: workoutManager.isRunning)
     }
 }
 
