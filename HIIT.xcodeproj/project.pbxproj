@@ -613,13 +613,15 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "HIIT Watch App/HIIT Watch App.plist";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = HIIT;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "(사용자에게 보여줄 문구 입력) 읽기";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "(사용자에게 보여줄 문구 입력) 쓰기 및 저장";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "HIIT 운동 중 심박수, 칼로리, 거리 데이터를 읽어옵니다.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "HIIT 운동 기록을 건강 앱에 저장합니다.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "운동 중 GPS를 사용하여 거리와 페이스를 측정합니다.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.ChoSeungBeom.HIIT;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -647,13 +649,15 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "HIIT Watch App/HIIT Watch App.plist";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = HIIT;
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "(사용자에게 보여줄 문구 입력) 읽기";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "(사용자에게 보여줄 문구 입력) 쓰기 및 저장";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "HIIT 운동 중 심박수, 칼로리, 거리 데이터를 읽어옵니다.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "HIIT 운동 기록을 건강 앱에 저장합니다.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "운동 중 GPS를 사용하여 거리와 페이스를 측정합니다.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.ChoSeungBeom.HIIT;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -682,7 +686,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
@@ -717,7 +720,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;

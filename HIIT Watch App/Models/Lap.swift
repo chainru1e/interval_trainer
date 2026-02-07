@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 
 struct Lap: Identifiable, Codable {
     let id: UUID
@@ -45,21 +46,21 @@ enum LapType: String, Codable {
     case sprint = "질주"
     case recovery = "회복"
     case warmup = "워밍업"
-    case cooldown = "쿨다운"      // ← 이 줄이 있어야 함!
+    case cooldown = "쿨다운"
     case normal = "일반"
     
-    var color: String {
+    var color: Color {
         switch self {
         case .sprint:
-            return "red"
+            return .red
         case .recovery:
-            return "blue"
+            return .blue
         case .warmup:
-            return "yellow"
-        case .cooldown:           // ← 이 case가 있어야 함!
-            return "green"
+            return .yellow
+        case .cooldown:
+            return .green
         case .normal:
-            return "gray"
+            return .gray
         }
     }
 }

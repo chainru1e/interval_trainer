@@ -21,6 +21,7 @@ class WorkoutManager: NSObject, ObservableObject {
     @Published var averagePace: Double = 0           // 분/km
     @Published var heartRate: Double = 0             // bpm
     @Published var calories: Double = 0              // kcal
+    @Published var cadence: Int = 0                  // spm (steps per minute)
     @Published var laps: [Lap] = []
     @Published var currentLapTime: TimeInterval = 0  // 현재 랩 시간
     
@@ -45,6 +46,12 @@ class WorkoutManager: NSObject, ObservableObject {
     private var lastLapTime: TimeInterval = 0
     private var lastLapDate: Date?
     private var lapStartLocations: [CLLocation] = []
+    private var nextAutoLapDistance: Double = 0  // 다음 자동 랩 트리거 거리
+
+    // MARK: - Auto Lap
+    @Published var lastAutoLap: Lap?  // 최근 자동 기록된 랩 (UI 표시용)
+    @Published var showAutoLapBanner: Bool = false
+    private var autoLapBannerTimer: Timer?
     
     // MARK: - Workout Type
     private var currentWorkoutType: WorkoutType = .basic
@@ -76,7 +83,9 @@ class WorkoutManager: NSObject, ObservableObject {
         let typesToRead: Set = [
             HKQuantityType.quantityType(forIdentifier: .heartRate)!,
             HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned)!,
-            HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning)!
+            HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning)!,
+            HKQuantityType.quantityType(forIdentifier: .runningStrideLength)!,
+            HKQuantityType.quantityType(forIdentifier: .stepCount)!
         ]
         
         healthStore.requestAuthorization(toShare: typesToShare, read: typesToRead) { success, error in
@@ -113,7 +122,13 @@ class WorkoutManager: NSObject, ObservableObject {
             let startDate = Date()
             self.startDate = startDate
             self.lastLapDate = startDate
-            
+
+            // 자동 랩 초기화
+            let settings = AppSettings.shared
+            if settings.autoLapEnabled {
+                self.nextAutoLapDistance = Double(settings.autoLapDistance)
+            }
+
             workoutSession?.startActivity(with: startDate)
             workoutBuilder?.beginCollection(withStart: startDate) { [weak self] success, error in
                 if success {
@@ -156,21 +171,35 @@ class WorkoutManager: NSObject, ObservableObject {
         timer?.invalidate()
         locationManager.stopUpdatingLocation()
     }
+
+    // 운동 삭제 (저장하지 않고 종료)
+    func discardWorkout() {
+        timer?.invalidate()
+        locationManager.stopUpdatingLocation()
+
+        // 세션을 저장하지 않고 종료
+        workoutBuilder?.discardWorkout()
+        workoutSession?.end()
+
+        isRunning = false
+        reset()
+    }
     
-    // MARK: - Lap Recording
-    func recordLap() {
-        guard currentWorkoutType.supportsLaps else { return }
-        
+    // MARK: - Lap Recording - 기록된 랩 반환
+    @discardableResult
+    func recordLap() -> Lap? {
+        guard currentWorkoutType.supportsLaps else { return nil }
+
         let now = Date()
         let lapDistance = distance - lastLapDistance
         let lapTime = duration - lastLapTime
-        
+
         // 평균 페이스 계산
-        let lapPace = lapTime > 0 ? (lapTime / 60) / (lapDistance / 1000) : 0
-        
+        let lapPace = lapTime > 0 && lapDistance > 0 ? (lapTime / 60) / (lapDistance / 1000) : 0
+
         // 평균 심박수 (현재 심박수로 근사)
         let lapHeartRate = Int(heartRate)
-        
+
         let lap = Lap(
             number: laps.count + 1,
             distance: lapDistance,
@@ -180,32 +209,39 @@ class WorkoutManager: NSObject, ObservableObject {
             timestamp: now,
             lapType: .normal
         )
-        
+
         laps.append(lap)
-        
+
         // 다음 랩을 위한 리셋
         lastLapDistance = distance
         lastLapTime = duration
         lastLapDate = now
         currentLapTime = 0
+
+        return lap
     }
     
     // MARK: - Timer
     private func startTimer() {
         timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
-            guard let self = self, let start = self.startDate else { return }
-            
-            // 총 경과 시간 - 일시정지 시간
-            let totalElapsed = Date().timeIntervalSince(start)
-            self.duration = totalElapsed - self.pausedDuration
-            
-            // 현재 랩 시간
-            if let lapStart = self.lastLapDate {
-                self.currentLapTime = Date().timeIntervalSince(lapStart)
+            DispatchQueue.main.async {
+                guard let self = self, let start = self.startDate else { return }
+
+                // 총 경과 시간 - 일시정지 시간
+                let totalElapsed = Date().timeIntervalSince(start)
+                self.duration = totalElapsed - self.pausedDuration
+
+                // 현재 랩 시간
+                if let lapStart = self.lastLapDate {
+                    self.currentLapTime = Date().timeIntervalSince(lapStart)
+                }
+
+                // 페이스 업데이트
+                self.updatePace()
+
+                // objectWillChange 수동 트리거 (상속 시 필요)
+                self.objectWillChange.send()
             }
-            
-            // 페이스 업데이트
-            self.updatePace()
         }
     }
     
@@ -248,6 +284,33 @@ class WorkoutManager: NSObject, ObservableObject {
         )
     }
     
+    // MARK: - Auto Lap Check
+    private func checkAutoLap() {
+        let settings = AppSettings.shared
+        guard settings.autoLapEnabled else { return }
+        guard nextAutoLapDistance > 0 else { return }
+
+        if distance >= nextAutoLapDistance {
+            // 자동 랩 기록
+            if let lap = recordLap() {
+                lastAutoLap = lap
+                showAutoLapBanner = true
+                HapticHelper.success()
+
+                // 3초 후 배너 숨김
+                autoLapBannerTimer?.invalidate()
+                autoLapBannerTimer = Timer.scheduledTimer(withTimeInterval: 3.0, repeats: false) { [weak self] _ in
+                    DispatchQueue.main.async {
+                        self?.showAutoLapBanner = false
+                    }
+                }
+            }
+
+            // 다음 자동 랩 거리 설정
+            nextAutoLapDistance += Double(settings.autoLapDistance)
+        }
+    }
+
     // MARK: - Reset
     func reset() {
         distance = 0
@@ -256,6 +319,7 @@ class WorkoutManager: NSObject, ObservableObject {
         averagePace = 0
         heartRate = 0
         calories = 0
+        cadence = 0
         laps = []
         currentLapTime = 0
         
@@ -270,6 +334,10 @@ class WorkoutManager: NSObject, ObservableObject {
         lastLapDistance = 0
         lastLapTime = 0
         lastLapDate = nil
+        nextAutoLapDistance = 0
+        lastAutoLap = nil
+        showAutoLapBanner = false
+        autoLapBannerTimer?.invalidate()
     }
 }
 
@@ -326,15 +394,25 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
                 case HKQuantityType.quantityType(forIdentifier: .heartRate):
                     let heartRateUnit = HKUnit.count().unitDivided(by: .minute())
                     self.heartRate = statistics?.mostRecentQuantity()?.doubleValue(for: heartRateUnit) ?? 0
-                    
+
                 case HKQuantityType.quantityType(forIdentifier: .activeEnergyBurned):
                     let energyUnit = HKUnit.kilocalorie()
                     self.calories = statistics?.sumQuantity()?.doubleValue(for: energyUnit) ?? 0
-                    
+
                 case HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning):
                     // GPS 거리를 사용하므로 여기서는 무시
                     break
-                    
+
+                case HKQuantityType.quantityType(forIdentifier: .stepCount):
+                    // 케이던스 계산 (분당 걸음 수)
+                    if self.duration > 0 {
+                        let totalSteps = statistics?.sumQuantity()?.doubleValue(for: .count()) ?? 0
+                        let minutes = self.duration / 60.0
+                        if minutes > 0 {
+                            self.cadence = Int(totalSteps / minutes)
+                        }
+                    }
+
                 default:
                     break
                 }
@@ -368,13 +446,16 @@ extension WorkoutManager: CLLocationManagerDelegate {
         // 거리 계산
         if let last = lastLocation {
             let additionalDistance = location.distance(from: last)
-            
+
             // 비현실적인 거리 증가 필터링 (1초에 20m 이상 = 72km/h 이상)
             if additionalDistance < 20 {
                 distance += additionalDistance
+
+                // 자동 랩 체크
+                checkAutoLap()
             }
         }
-        
+
         lastLocation = location
     }
     

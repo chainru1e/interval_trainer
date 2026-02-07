@@ -9,8 +9,8 @@ import SwiftUI
 
 struct WorkoutSummaryView: View {
     let workoutData: WorkoutData
-    @Environment(\.dismiss) private var dismiss
-    
+    var onDismiss: (() -> Void)? = nil
+
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
@@ -106,7 +106,7 @@ struct WorkoutSummaryView: View {
                                 .font(.system(size: 12))
                                 .foregroundColor(.secondary)
                             Spacer()
-                            Text(config.isTrack ? "400m" : "1km")
+                            Text("\(config.lapDistance)m")
                                 .font(.system(size: 14, weight: .bold))
                                 .foregroundColor(.white)
                         }
@@ -164,21 +164,23 @@ struct WorkoutSummaryView: View {
                 // 완료 버튼
                 Button {
                     HapticHelper.click()
-                    dismiss()
+                    onDismiss?()
                 } label: {
                     Text("완료")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: 18, weight: .bold))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
+                        .padding(.vertical, 14)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.green)
-                .padding(.top, 8)
+                .padding(.top, 16)
             }
             .padding()
         }
         .navigationTitle("운동 요약")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .interactiveDismissDisabled(true)
     }
 }
 
@@ -236,12 +238,12 @@ struct LapRow: View {
             if let lapType = lap.lapType {
                 Text(lapType.rawValue)
                     .font(.system(size: 10))
-                    .foregroundColor(Color(lapType.color))
+                    .foregroundColor(lapType.color)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(
                         Capsule()
-                            .fill(Color(lapType.color).opacity(0.2))
+                            .fill(lapType.color.opacity(0.2))
                     )
             }
             
@@ -279,7 +281,7 @@ struct LapRow: View {
                     Lap(number: 2, distance: 400, duration: 144, averagePace: 6.0, averageHeartRate: 140, lapType: .recovery),
                     Lap(number: 3, distance: 400, duration: 110, averagePace: 4.6, averageHeartRate: 168, lapType: .sprint)
                 ],
-                intervalConfig: IntervalConfig.defaultTrack
+                intervalConfig: IntervalConfig.defaultConfig
             )
         )
     }

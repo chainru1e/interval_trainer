@@ -22,7 +22,8 @@ struct HIITApp: App {
         WindowGroup {
             HomeView()
                 .onAppear {
-                    // 권한이 없으면 요청
+                    // 이전에 권한이 부여되었는지 확인
+                    healthKitManager.checkAuthorizationStatus()
                     if !healthKitManager.isAuthorized {
                         showingPermissionSheet = true
                     }

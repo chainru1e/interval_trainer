@@ -5,146 +5,334 @@
 //  Created by 조승범 on 12/24/25.
 //
 
-
 import SwiftUI
 
 struct TrackRunningView: View {
     @StateObject private var workoutManager = WorkoutManager()
     @Environment(\.dismiss) private var dismiss
     @State private var showingSummary = false
-    
+
+    // 랩 배너 관련
+    @State private var showLapBanner = false
+    @State private var lastRecordedLap: Lap?
+    @State private var lapBannerTimer: Timer?
+
     var body: some View {
-        VStack(spacing: 0) {
-            // 메트릭 영역
-            ScrollView {
-                VStack(spacing: 16) {
-                    // 현재 랩 정보
-                    if workoutManager.laps.count > 0 {
-                        VStack(spacing: 4) {
-                            Text("랩 \(workoutManager.laps.count)")
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundColor(.secondary)
-                            
-                            Text(workoutManager.currentLapTime.toTimeString(includeHours: false))
-                                .font(.system(size: 48, weight: .bold, design: .rounded))
-                                .foregroundColor(.purple)
-                        }
-                        .padding(.vertical, 8)
-                        
-                        Divider()
-                    }
-                    
-                    // 총 시간
-                    MetricView(
-                        title: "총 시간",
-                        value: workoutManager.duration.toTimeString(includeHours: false),
-                        color: .white
-                    )
-                    
-                    // 총 거리
-                    MetricView(
-                        title: "총 거리",
-                        value: workoutManager.distance.toDistanceString(),
-                        unit: "km",
-                        color: .blue
-                    )
-                    
-                    Divider()
-                    
-                    // 현재 페이스
-                    MetricView(
-                        title: "페이스",
-                        value: workoutManager.currentPace.toPaceString(),
-                        color: .green
-                    )
-                    
-                    // 심박수
-                    MetricView(
-                        title: "심박수",
-                        value: workoutManager.heartRate.toHeartRateString(),
-                        unit: "bpm",
-                        color: .red
-                    )
-                    
-                    // 랩 수
-                    MetricView(
-                        title: "완료 랩",
-                        value: "\(workoutManager.laps.count)",
-                        color: .purple
-                    )
-                }
-                .padding(.vertical, 12)
+        Group {
+            if !workoutManager.isRunning && workoutManager.duration == 0 {
+                startView
+                    .navigationTitle("트랙 러닝")
+                    .navigationBarTitleDisplayMode(.inline)
+            } else {
+                workoutView
+                    .navigationBarHidden(true)
+                    .edgesIgnoringSafeArea(.all)
             }
-            
-            Divider()
-            
-            // 컨트롤 버튼
-            HStack(spacing: 16) {
-                if !workoutManager.isRunning && workoutManager.duration == 0 {
-                    // 시작 버튼
+        }
+        .fullScreenCover(isPresented: $showingSummary) {
+            WorkoutSummaryView(workoutData: workoutManager.getWorkoutData()) {
+                showingSummary = false
+                dismiss()
+            }
+        }
+    }
+
+    // 랩 기록 함수
+    private func recordLapWithBanner() {
+        if let lap = workoutManager.recordLap() {
+            lastRecordedLap = lap
+            showLapBanner = true
+            HapticHelper.success()
+
+            // 음성 피드백
+            VoiceFeedbackManager.shared.announceLap(
+                lapNumber: lap.number,
+                pace: lap.averagePace,
+                distance: lap.distance
+            )
+
+            // 5초 후 자동 숨김
+            lapBannerTimer?.invalidate()
+            lapBannerTimer = Timer.scheduledTimer(withTimeInterval: 5.0, repeats: false) { _ in
+                DispatchQueue.main.async {
+                    showLapBanner = false
+                }
+            }
+        }
+    }
+
+    // 랩 배너 닫기
+    private func closeLapBanner() {
+        lapBannerTimer?.invalidate()
+        lapBannerTimer = nil
+        showLapBanner = false
+    }
+
+    // MARK: - Start View (적응형)
+    private var startView: some View {
+        GeometryReader { geo in
+            let h = geo.size.height
+            let iconSize = min(h * 0.22, 45.0)
+            let titleSize = min(h * 0.085, 17.0)
+            let descSize = min(h * 0.055, 11.0)
+            let btnFontSize = min(h * 0.075, 15.0)
+            let btnPadding = min(h * 0.045, 11.0)
+
+            VStack(spacing: h * 0.035) {
+                Spacer()
+
+                Image(systemName: "figure.track.and.field")
+                    .font(.system(size: iconSize))
+                    .foregroundColor(.purple)
+
+                Text("트랙 러닝")
+                    .font(.system(size: titleSize, weight: .bold))
+
+                Text("랩 단위로 기록합니다")
+                    .font(.system(size: descSize))
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+
+                Spacer()
+
+                Button {
+                    workoutManager.startWorkout(type: .track)
+                    HapticHelper.start()
+                } label: {
+                    Text("시작하기")
+                        .font(.system(size: btnFontSize, weight: .bold))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, btnPadding)
+                        .background(
+                            RoundedRectangle(cornerRadius: 20)
+                                .fill(Color.purple)
+                        )
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 12)
+                .padding(.bottom, h * 0.04)
+            }
+            .frame(width: geo.size.width, height: h)
+        }
+    }
+
+    // MARK: - Workout View (가민 스타일)
+    private var workoutView: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+
+            // 레이아웃 비율
+            let buttonAreaH: CGFloat = 55
+            let hrSectionH: CGFloat = 30
+            let bannerH: CGFloat = showLapBanner ? 50 : 0
+            let timerH: CGFloat = 40
+            let availableH = h - buttonAreaH - hrSectionH - bannerH - timerH
+            let gridCellH = availableH / 2
+
+            let bigFontSize = min(w * 0.18, 32.0)
+            let fontSize = min(w * 0.12, 22.0)
+            let labelSize = min(w * 0.05, 9.0)
+
+            VStack(spacing: 0) {
+                // 랩 배너
+                if showLapBanner, let lap = lastRecordedLap {
+                    LapBannerView(lap: lap, onClose: closeLapBanner)
+                        .frame(height: 50)
+                }
+
+                // 상단: 타이머 (크게)
+                VStack(spacing: 0) {
+                    Text("TIMER")
+                        .font(.system(size: labelSize, weight: .medium))
+                        .foregroundColor(.secondary)
+                    Text(workoutManager.duration.toTimeString(includeHours: false))
+                        .font(.system(size: bigFontSize, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+                }
+                .frame(height: timerH)
+
+                // 2x2 데이터 그리드 (빨간 테두리 스타일)
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        GarminDataCell(
+                            label: "PACE",
+                            value: workoutManager.currentPace.toPaceString(),
+                            fontSize: fontSize,
+                            labelSize: labelSize
+                        )
+
+                        Rectangle().fill(Color.red.opacity(0.6)).frame(width: 1)
+
+                        GarminDataCell(
+                            label: "AVERAGE PACE",
+                            value: workoutManager.averagePace.toPaceString(),
+                            fontSize: fontSize,
+                            labelSize: labelSize
+                        )
+                    }
+                    .frame(height: gridCellH)
+
+                    Rectangle().fill(Color.red.opacity(0.6)).frame(height: 1)
+
+                    HStack(spacing: 0) {
+                        GarminDataCell(
+                            label: "DISTANCE",
+                            value: workoutManager.distance.toDistanceString(),
+                            fontSize: fontSize,
+                            labelSize: labelSize
+                        )
+
+                        Rectangle().fill(Color.red.opacity(0.6)).frame(width: 1)
+
+                        GarminDataCell(
+                            label: "LAPS",
+                            value: "\(workoutManager.laps.count)",
+                            fontSize: fontSize,
+                            labelSize: labelSize
+                        )
+                    }
+                    .frame(height: gridCellH)
+                }
+
+                // 심박수 존 바 + 심박수
+                VStack(spacing: 2) {
+                    HeartRateZoneBar(currentHeartRate: workoutManager.heartRate)
+                        .frame(height: 8)
+                        .padding(.horizontal, 8)
+
+                    HStack(spacing: 4) {
+                        Image(systemName: "heart.fill")
+                            .font(.system(size: 12))
+                            .foregroundColor(.cyan)
+                        Text("\(Int(workoutManager.heartRate))")
+                            .font(.system(size: 16, weight: .bold, design: .rounded))
+                            .foregroundColor(.cyan)
+                    }
+                }
+                .frame(height: hrSectionH)
+
+                Spacer(minLength: 0)
+
+                // 컨트롤 버튼
+                controlButtons
+                    .frame(height: buttonAreaH)
+            }
+            .frame(width: w, height: h)
+        }
+    }
+
+    // MARK: - Control Buttons
+    private var controlButtons: some View {
+        Group {
+            if workoutManager.isRunning {
+                // 러닝 중: 랩 + 일시정지
+                HStack(spacing: 16) {
                     Button {
-                        workoutManager.startWorkout(type: .track)
-                        HapticHelper.start()
+                        recordLapWithBanner()
                     } label: {
-                        Label("시작", systemImage: "play.fill")
-                            .font(.system(size: 14, weight: .semibold))
+                        Image(systemName: "flag.fill")
+                            .font(.system(size: 16))
                     }
-                    .tint(.purple)
                     .buttonStyle(.borderedProminent)
-                    
-                } else {
-                    // 랩 기록 버튼 (운동 중일 때만)
-                    if workoutManager.isRunning {
-                        Button {
-                            workoutManager.recordLap()
-                            HapticHelper.success()
-                        } label: {
-                            Image(systemName: "flag.fill")
-                                .font(.title3)
-                        }
-                        .tint(.purple)
-                        .buttonStyle(.borderedProminent)
-                    }
-                    
-                    // 일시정지/재개 버튼
+                    .tint(.purple)
+                    .frame(width: 44, height: 44)
+
                     Button {
-                        if workoutManager.isRunning {
-                            workoutManager.pauseWorkout()
-                            HapticHelper.click()
-                        } else {
+                        workoutManager.pauseWorkout()
+                        HapticHelper.click()
+                    } label: {
+                        Image(systemName: "pause.fill")
+                            .font(.system(size: 16))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.yellow)
+                    .frame(width: 44, height: 44)
+                }
+            } else {
+                // 일시정지 중: 삭제 + 재시작
+                HStack(spacing: 16) {
+                    Button {
+                        workoutManager.discardWorkout()
+                        HapticHelper.stop()
+                        dismiss()
+                    } label: {
+                        Image(systemName: "trash.fill")
+                            .font(.system(size: 16))
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.red)
+                    .frame(width: 44, height: 44)
+
+                    ResumeButtonView(
+                        onTap: {
                             workoutManager.resumeWorkout()
                             HapticHelper.start()
+                        },
+                        onLongPress: {
+                            workoutManager.endWorkout()
+                            HapticHelper.success()
+                            showingSummary = true
                         }
-                    } label: {
-                        Image(systemName: workoutManager.isRunning ? "pause.fill" : "play.fill")
-                            .font(.title3)
-                    }
-                    .tint(workoutManager.isRunning ? .yellow : .green)
-                    .buttonStyle(.borderedProminent)
-                    
-                    // 종료 버튼
-                    Button {
-                        workoutManager.endWorkout()
-                        HapticHelper.stop()
-                        showingSummary = true
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.title3)
-                    }
-                    .tint(.red)
-                    .buttonStyle(.borderedProminent)
+                    )
                 }
             }
-            .padding(.vertical, 12)
         }
-        .navigationTitle("트랙 러닝")
-        .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showingSummary) {
-            WorkoutSummaryView(workoutData: workoutManager.getWorkoutData())
-                .onDisappear {
-                    dismiss()
-                }
+    }
+}
+
+// MARK: - 랩 배너 뷰 (거리, 페이스, 시간 표시)
+struct LapBannerView: View {
+    let lap: Lap
+    let onClose: () -> Void
+    var accentColor: Color = .purple
+
+    private var distanceText: String {
+        if lap.distance >= 1000 {
+            return String(format: "%.2fkm", lap.distance / 1000.0)
+        } else {
+            return String(format: "%.0fm", lap.distance)
         }
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            // 랩 번호
+            Text("LAP \(lap.number)")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(.white.opacity(0.9))
+
+            Spacer()
+
+            // 거리
+            Text(distanceText)
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .foregroundColor(.white.opacity(0.85))
+
+            // 페이스 (크게)
+            Text(lap.averagePace.toPaceString())
+                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .foregroundColor(.white)
+
+            // 시간
+            Text(lap.duration.toTimeString(includeHours: false))
+                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .foregroundColor(.white.opacity(0.85))
+
+            // 닫기 버튼
+            Button {
+                onClose()
+            } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 16))
+                    .foregroundColor(.white.opacity(0.6))
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(accentColor)
     }
 }
 
