@@ -1,0 +1,78 @@
+import SwiftUI
+
+struct GoalProgressCard: View {
+    let goal: GoalRecord
+    @State private var animateProgress = false
+
+    var body: some View {
+        VStack(spacing: 14) {
+            // Ring
+            ZStack {
+                Circle()
+                    .stroke(Theme.Colors.surfaceLight, lineWidth: 8)
+                    .frame(width: 72, height: 72)
+
+                Circle()
+                    .trim(from: 0, to: animateProgress ? goal.progress : 0)
+                    .stroke(
+                        accentGradient,
+                        style: StrokeStyle(lineWidth: 8, lineCap: .round)
+                    )
+                    .frame(width: 72, height: 72)
+                    .rotationEffect(.degrees(-90))
+
+                VStack(spacing: 0) {
+                    Text("\(goal.progressPercent)")
+                        .font(Theme.Fonts.metricSmall(18))
+                        .foregroundColor(Theme.Colors.textPrimary)
+
+                    Text("%")
+                        .font(Theme.Fonts.caption(10))
+                        .foregroundColor(Theme.Colors.textTertiary)
+                }
+            }
+
+            // Info
+            VStack(spacing: 4) {
+                Text(goal.goalTypeName)
+                    .font(Theme.Fonts.body(14))
+                    .foregroundColor(Theme.Colors.textPrimary)
+
+                Text("\(goal.formattedCurrent) / \(goal.formattedTarget)")
+                    .font(Theme.Fonts.caption(11))
+                    .foregroundColor(Theme.Colors.textSecondary)
+
+                Text(goal.isCompleted ? "완료" : "진행중")
+                    .font(Theme.Fonts.caption(10))
+                    .foregroundColor(Theme.Colors.textTertiary)
+            }
+        }
+        .padding(16)
+        .frame(width: 140)
+        .glassBackground()
+        .neonBorder(accentColor, cornerRadius: Theme.Radius.large)
+        .onAppear {
+            withAnimation(.easeOut(duration: 1.0).delay(0.3)) {
+                animateProgress = true
+            }
+        }
+    }
+
+    private var accentColor: Color {
+        switch goal.goalType {
+        case "DISTANCE": return Theme.Colors.neonCyan
+        case "DURATION": return Theme.Colors.neonPurple
+        case "WORKOUT_COUNT": return Theme.Colors.neonOrange
+        default: return Theme.Colors.neonCyan
+        }
+    }
+
+    private var accentGradient: AngularGradient {
+        AngularGradient(
+            gradient: Gradient(colors: [accentColor.opacity(0.3), accentColor]),
+            center: .center,
+            startAngle: .degrees(0),
+            endAngle: .degrees(360 * goal.progress)
+        )
+    }
+}
