@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: hiit-backend
+
+  # 활성 프로필 — 기본: local
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+
+# 공통 서버 설정
+server:
+  port: ${SERVER_PORT:8080}
+
+# 공통 로깅 설정
+logging:
+  level:
+    root: INFO
