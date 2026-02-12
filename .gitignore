@@ -1,1 +1,36 @@
-.DS_Store xcuserdata/ DerivedData/ build/ .swiftpm/ Pods/
+# === OS ===
+.DS_Store
+Thumbs.db
+
+# === iOS / Xcode (HIIT_FE) ===
+xcuserdata/
+DerivedData/
+*.xcuserstate
+.swiftpm/
+Pods/
+
+# === Spring Boot / Gradle (HIIT_BE) ===
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+*.jar
+*.war
+
+# === IDE ===
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+
+# === Logs ===
+*.log
+logs/
+
+# === Environment / Secrets ===
+.env
+*.env.local
+application-local.yml
+application-prod.yml
