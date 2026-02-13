@@ -121,7 +121,7 @@ struct IntervalRunningView: View {
                     .edgesIgnoringSafeArea(.all)
             }
         }
-        .onChange(of: intervalManager.currentPace) { _ in
+        .onChange(of: intervalManager.currentPace) {
             intervalManager.checkPaceAlert()
         }
         .sheet(isPresented: $showingLapConfirm) {

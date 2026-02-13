@@ -1,7 +1,7 @@
 import Foundation
 
 // MARK: - Follow Response DTO
-struct FollowResponseDTO: Decodable, Identifiable {
+struct FollowResponseDTO: Decodable, Identifiable, Sendable {
     let userId: Int
     let nickname: String?
     let profileImageUrl: String?
@@ -11,12 +11,12 @@ struct FollowResponseDTO: Decodable, Identifiable {
 }
 
 // MARK: - Follow Count Response DTO
-struct FollowCountResponseDTO: Decodable {
+struct FollowCountResponseDTO: Decodable, Sendable {
     let followerCount: Int
     let followingCount: Int
 }
 
 // MARK: - Follow Status Response
-struct FollowStatusResponseDTO: Decodable {
+struct FollowStatusResponseDTO: Decodable, Sendable {
     let isFollowing: Bool
 }

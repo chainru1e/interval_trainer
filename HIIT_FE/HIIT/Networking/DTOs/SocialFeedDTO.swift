@@ -1,7 +1,7 @@
 import Foundation
 
 // MARK: - 소셜 피드 아이템
-struct SocialFeedItem: Decodable, Identifiable {
+struct SocialFeedItem: Decodable, Identifiable, Sendable {
     let workoutId: Int
     let user: SocialUserInfo
     let workoutType: String
@@ -48,14 +48,14 @@ struct SocialFeedItem: Decodable, Identifiable {
 }
 
 // MARK: - 소셜 유저 정보
-struct SocialUserInfo: Decodable {
+struct SocialUserInfo: Decodable, Sendable {
     let id: Int
     let nickname: String
     let profileImageUrl: String?
 }
 
 // MARK: - 유저 프로필 응답
-struct UserProfileResponse: Decodable {
+struct UserProfileResponse: Decodable, Sendable {
     let id: Int
     let nickname: String
     let profileImageUrl: String?

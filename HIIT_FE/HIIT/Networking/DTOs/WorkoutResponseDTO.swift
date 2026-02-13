@@ -32,13 +32,13 @@ struct LapResponseDTO: Decodable, Identifiable {
 }
 
 // MARK: - Paginated Response
-struct PaginatedResponse<T: Decodable>: Decodable {
+struct PaginatedResponse<T: Decodable>: Decodable, @unchecked Sendable {
     let content: [T]
     let pageable: PageInfo?
     let totalElements: Int?
     let totalPages: Int?
 
-    struct PageInfo: Decodable {
+    struct PageInfo: Decodable, Sendable {
         let pageNumber: Int?
         let pageSize: Int?
     }

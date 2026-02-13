@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct FollowListView: View {
-    @Environment(\.dismiss) private var dismiss
+    @SwiftUI.Environment(\.dismiss) private var dismiss
     @State private var selectedTab: FollowTab = .following
     @State private var followingList: [FollowResponseDTO] = []
     @State private var followerList: [FollowResponseDTO] = []
@@ -194,31 +194,25 @@ struct FollowListView: View {
         isLoading = true
         Task {
             do {
-                async let countReq = APIClient.shared.request(
+                let count = try await APIClient.shared.request(
                     FollowEndpoint.count,
                     responseType: FollowCountResponseDTO.self
                 )
-                async let followingReq = APIClient.shared.request(
+                let following = try await APIClient.shared.request(
                     FollowEndpoint.following(page: 0, size: 100),
                     responseType: PaginatedResponse<FollowResponseDTO>.self
                 )
-                async let followersReq = APIClient.shared.request(
+                let followers = try await APIClient.shared.request(
                     FollowEndpoint.followers(page: 0, size: 100),
                     responseType: PaginatedResponse<FollowResponseDTO>.self
                 )
 
-                let (count, following, followers) = try await (countReq, followingReq, followersReq)
-
-                await MainActor.run {
-                    followCount = count
-                    followingList = following.content
-                    followerList = followers.content
-                    isLoading = false
-                }
+                followCount = count
+                followingList = following.content
+                followerList = followers.content
+                isLoading = false
             } catch {
-                await MainActor.run {
-                    isLoading = false
-                }
+                isLoading = false
                 print("[FollowListView] Load failed: \(error)")
             }
         }

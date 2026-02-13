@@ -23,7 +23,7 @@ struct AnalysisCardView: View {
             if let value = value {
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
                     Text(value)
-                        .font(Theme.Fonts.metricLarge(28))
+                        .font(Theme.Fonts.metric(28))
                         .foregroundColor(Theme.Colors.textPrimary)
 
                     Text(unit)
@@ -32,7 +32,7 @@ struct AnalysisCardView: View {
                 }
             } else {
                 Text("—")
-                    .font(Theme.Fonts.metricLarge(28))
+                    .font(Theme.Fonts.metric(28))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
 

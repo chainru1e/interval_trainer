@@ -43,10 +43,11 @@ class HealthKitManager: ObservableObject {
         }
 
         healthStore.requestAuthorization(toShare: typesToShare, read: typesToRead) { [weak self] success, error in
+            let manager = self
             Task { @MainActor in
-                self?.checkAuthorizationStatus()
-                completion(success, error)
+                manager?.checkAuthorizationStatus()
             }
+            completion(success, error)
         }
     }
 
