@@ -4,8 +4,8 @@ struct MyProfileView: View {
     @EnvironmentObject var authManager: AuthManager
     @EnvironmentObject var localStore: LocalStore
     @ObservedObject private var voiceManager = VoiceFeedbackManager.shared
-    @State private var stats: TotalStats = .empty
-    @State private var records: [PersonalRecordItem] = []
+    @State private var isWorkoutVisible: Bool = true
+    @State private var isLoadingVisibility = false
 
     var body: some View {
         ZStack {
@@ -16,16 +16,14 @@ struct MyProfileView: View {
                     // Profile Header
                     profileHeader
 
-                    // Stats Summary
-                    statsSection
-
-                    // Personal Records
-                    if !records.isEmpty {
-                        recordsSection
-                    }
+                    // Social Visibility
+                    visibilitySection
 
                     // Voice Settings
                     voiceSettingsSection
+
+                    // Language Settings
+                    languageSettingsSection
 
                     // Sign Out
                     signOutButton
@@ -42,6 +40,8 @@ struct MyProfileView: View {
         }
     }
 
+    // MARK: - Profile Header
+
     private var profileHeader: some View {
         VStack(spacing: 12) {
             ZStack {
@@ -57,77 +57,54 @@ struct MyProfileView: View {
             Text(authManager.displayNickname)
                 .font(Theme.Fonts.title())
                 .foregroundColor(Theme.Colors.textPrimary)
+
         }
         .padding(.top)
     }
 
-    private var statsSection: some View {
+    // MARK: - Visibility Section
+
+    private var visibilitySection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("전체 통계")
+            Text("소셜")
                 .font(Theme.Fonts.subtitle())
                 .foregroundColor(Theme.Colors.textPrimary)
 
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                statCard(label: "총 운동", value: "\(stats.totalWorkouts)회", color: Theme.Colors.neonOrange)
-                statCard(label: "총 거리", value: stats.formattedDistance, color: Theme.Colors.neonCyan)
-                statCard(label: "총 시간", value: stats.formattedDuration, color: Theme.Colors.neonGreen)
-                statCard(label: "평균 페이스", value: stats.formattedPace, color: Theme.Colors.neonPurple)
-            }
-        }
-    }
-
-    private func statCard(label: String, value: String, color: Color) -> some View {
-        VStack(spacing: 8) {
-            Text(label)
-                .font(Theme.Fonts.caption(12))
-                .foregroundColor(Theme.Colors.textSecondary)
-
-            Text(value)
-                .font(Theme.Fonts.metricSmall(20))
-                .foregroundColor(Theme.Colors.textPrimary)
-                .shadow(color: color.opacity(0.3), radius: 6)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
-        .glassBackground()
-        .neonBorder(color, cornerRadius: Theme.Radius.medium)
-    }
-
-    private var recordsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("개인 기록 (PB)")
-                .font(Theme.Fonts.subtitle())
-                .foregroundColor(Theme.Colors.textPrimary)
-
-            ForEach(records) { record in
+            VStack(spacing: 0) {
                 HStack {
-                    Text(record.distanceLabel)
-                        .font(Theme.Fonts.body(15))
-                        .foregroundColor(Theme.Colors.textPrimary)
-                        .frame(width: 60, alignment: .leading)
+                    Image(systemName: "eye.fill")
+                        .font(.system(size: 16))
+                        .foregroundColor(Theme.Colors.neonGreen)
+                        .frame(width: 28)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("운동 기록 공개")
+                            .font(Theme.Fonts.body(15))
+                            .foregroundColor(Theme.Colors.textPrimary)
+
+                        Text("친구의 소셜 피드에 내 운동이 표시됩니다")
+                            .font(Theme.Fonts.caption(12))
+                            .foregroundColor(Theme.Colors.textTertiary)
+                    }
 
                     Spacer()
 
-                    if record.hasBest {
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(record.formattedPace)
-                                .font(Theme.Fonts.metricSmall(18))
-                                .foregroundColor(Theme.Colors.neonGreen)
-
-                            Text(record.formattedDate)
-                                .font(Theme.Fonts.caption(10))
-                                .foregroundColor(Theme.Colors.textTertiary)
-                        }
+                    if isLoadingVisibility {
+                        ProgressView()
+                            .progressViewStyle(CircularProgressViewStyle(tint: Theme.Colors.neonGreen))
                     } else {
-                        Text("-'--\"")
-                            .font(Theme.Fonts.metricSmall(18))
-                            .foregroundColor(Theme.Colors.textTertiary)
+                        Toggle("", isOn: $isWorkoutVisible)
+                            .tint(Theme.Colors.neonGreen)
+                            .labelsHidden()
+                            .onChange(of: isWorkoutVisible) { _, newValue in
+                                toggleVisibility(newValue)
+                            }
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.vertical, 12)
-                .glassBackground(cornerRadius: Theme.Radius.small)
+                .padding(.vertical, 14)
             }
+            .glassBackground()
         }
     }
 
@@ -159,18 +136,31 @@ struct MyProfileView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
+            }
+            .glassBackground()
 
-                Divider()
-                    .background(Theme.Colors.surfaceLight)
+            Text("러닝 중 거리, 페이스, 랩 정보를 음성으로 안내합니다")
+                .font(Theme.Fonts.caption(12))
+                .foregroundColor(Theme.Colors.textTertiary)
+        }
+    }
 
-                // 언어 선택
+    // MARK: - Language Settings
+
+    private var languageSettingsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("언어")
+                .font(Theme.Fonts.subtitle())
+                .foregroundColor(Theme.Colors.textPrimary)
+
+            VStack(spacing: 0) {
                 HStack {
                     Image(systemName: "globe")
                         .font(.system(size: 16))
                         .foregroundColor(Theme.Colors.neonPurple)
                         .frame(width: 28)
 
-                    Text("언어")
+                    Text("음성 언어")
                         .font(Theme.Fonts.body(15))
                         .foregroundColor(Theme.Colors.textPrimary)
 
@@ -182,18 +172,32 @@ struct MyProfileView: View {
                         }
                     }
                     .pickerStyle(.segmented)
-                    .frame(width: 150)
+                    .frame(width: 200)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
             }
             .glassBackground()
 
-            Text("러닝 중 거리, 페이스, 랩 정보를 음성으로 안내합니다")
+            Text(languageDescription)
                 .font(Theme.Fonts.caption(12))
                 .foregroundColor(Theme.Colors.textTertiary)
         }
     }
+
+    private var languageDescription: String {
+        switch voiceManager.language {
+        case .system:
+            let isKo = voiceManager.language.isKorean
+            return "시스템 언어 설정을 따릅니다 (현재: \(isKo ? "한국어" : "English"))"
+        case .korean:
+            return "음성 안내가 한국어로 제공됩니다"
+        case .english:
+            return "Voice feedback will be in English"
+        }
+    }
+
+    // MARK: - Sign Out
 
     private var signOutButton: some View {
         Button {
@@ -211,8 +215,46 @@ struct MyProfileView: View {
         }
     }
 
+    // MARK: - Data Loading
+
     private func loadProfile() {
-        stats = localStore.getTotalStats()
-        records = localStore.getPersonalRecords()
+        // Load visibility from backend if logged in
+        guard authManager.isAuthenticated, !authManager.isGuest else { return }
+
+        Task {
+            do {
+                let profile = try await APIClient.shared.request(
+                    SocialEndpoint.myProfile,
+                    responseType: UserProfileResponse.self
+                )
+                await MainActor.run {
+                    isWorkoutVisible = profile.isWorkoutVisible ?? true
+                }
+            } catch {
+                print("[MyProfileView] Profile load failed: \(error)")
+            }
+        }
+    }
+
+    private func toggleVisibility(_ visible: Bool) {
+        guard authManager.isAuthenticated, !authManager.isGuest else { return }
+        isLoadingVisibility = true
+
+        Task {
+            do {
+                try await APIClient.shared.requestVoid(
+                    SocialEndpoint.toggleVisibility(visible: visible)
+                )
+                await MainActor.run {
+                    isLoadingVisibility = false
+                }
+            } catch {
+                await MainActor.run {
+                    isWorkoutVisible = !visible // revert
+                    isLoadingVisibility = false
+                }
+                print("[MyProfileView] Toggle visibility failed: \(error)")
+            }
+        }
     }
 }

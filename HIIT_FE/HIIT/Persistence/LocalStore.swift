@@ -8,6 +8,7 @@ final class LocalStore: ObservableObject {
     let objectWillChange = ObservableObjectPublisher()
     let modelContainer: ModelContainer
     let modelContext: ModelContext
+    @Published var lastSaveError: String?
 
     init() {
         let schema = Schema([WorkoutRecord.self, GoalRecord.self])
@@ -17,7 +18,23 @@ final class LocalStore: ObservableObject {
             self.modelContainer = container
             self.modelContext = container.mainContext
         } catch {
-            fatalError("SwiftData 초기화 실패: \(error)")
+            // DB 손상 시 인메모리로 폴백 (앱 크래시 방지)
+            print("⚠️ SwiftData 초기화 실패, 인메모리 모드로 전환: \(error)")
+            let fallbackConfig = ModelConfiguration(isStoredInMemoryOnly: true)
+            let container = try! ModelContainer(for: schema, configurations: [fallbackConfig])
+            self.modelContainer = container
+            self.modelContext = container.mainContext
+        }
+    }
+
+    /// 안전한 저장 — 실패 시 에러 메시지를 lastSaveError에 기록
+    private func safeSave() {
+        do {
+            try modelContext.save()
+            lastSaveError = nil
+        } catch {
+            lastSaveError = "저장 실패: \(error.localizedDescription)"
+            print("❌ SwiftData 저장 실패: \(error)")
         }
     }
 
@@ -49,7 +66,7 @@ final class LocalStore: ObservableObject {
             laps: laps
         )
         modelContext.insert(record)
-        try? modelContext.save()
+        safeSave()
         objectWillChange.send()
         return record
     }
@@ -85,7 +102,7 @@ final class LocalStore: ObservableObject {
 
     func deleteWorkout(_ record: WorkoutRecord) {
         modelContext.delete(record)
-        try? modelContext.save()
+        safeSave()
         objectWillChange.send()
     }
 
@@ -203,7 +220,7 @@ final class LocalStore: ObservableObject {
             endDate: end
         )
         modelContext.insert(record)
-        try? modelContext.save()
+        safeSave()
         objectWillChange.send()
         return record
     }
@@ -222,7 +239,6 @@ final class LocalStore: ObservableObject {
 
     func updateGoalProgress() {
         let goals = getActiveGoals()
-        let calendar = Calendar.current
 
         for goal in goals {
             let goalStart = goal.startDate
@@ -248,7 +264,7 @@ final class LocalStore: ObservableObject {
                 goal.isCompleted = true
             }
         }
-        try? modelContext.save()
+        safeSave()
     }
 
     // MARK: - Sync Helpers
@@ -264,6 +280,6 @@ final class LocalStore: ObservableObject {
     func markSynced(_ record: WorkoutRecord, serverId: Int) {
         record.serverId = serverId
         record.syncStatus = "synced"
-        try? modelContext.save()
+        safeSave()
     }
 }

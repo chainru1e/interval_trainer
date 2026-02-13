@@ -61,7 +61,7 @@ struct LoginView: View {
                 Spacer()
 
                 // Login Buttons
-                VStack(spacing: 14) {
+                VStack(spacing: 12) {
                     if authManager.isLoading {
                         ProgressView()
                             .progressViewStyle(CircularProgressViewStyle(tint: .white))
@@ -73,7 +73,7 @@ struct LoginView: View {
                             request.requestedScopes = [.fullName, .email]
                         } onCompletion: { _ in }
                             .signInWithAppleButtonStyle(.white)
-                            .frame(height: 56)
+                            .frame(height: 52)
                             .cornerRadius(Theme.Radius.xlarge)
                             .overlay(
                                 RoundedRectangle(cornerRadius: Theme.Radius.xlarge)
@@ -82,6 +82,49 @@ struct LoginView: View {
                             .onTapGesture {
                                 authManager.signInWithApple()
                             }
+
+                        // 카카오 로그인
+                        socialLoginButton(
+                            title: "카카오로 시작하기",
+                            iconName: "message.fill",
+                            bgColor: Color(red: 254/255, green: 229/255, blue: 0/255),
+                            textColor: Color(red: 25/255, green: 25/255, blue: 25/255)
+                        ) {
+                            // TODO: 카카오 SDK 로그인 → accessToken 받은 후 호출
+                            // authManager.signInWithSocialProvider(provider: "KAKAO", accessToken: token)
+                        }
+
+                        // 네이버 로그인
+                        socialLoginButton(
+                            title: "네이버로 시작하기",
+                            iconName: "n.circle.fill",
+                            bgColor: Color(red: 3/255, green: 199/255, blue: 90/255),
+                            textColor: .white
+                        ) {
+                            // TODO: 네이버 SDK 로그인 → accessToken 받은 후 호출
+                            // authManager.signInWithSocialProvider(provider: "NAVER", accessToken: token)
+                        }
+
+                        // 구글 로그인
+                        socialLoginButton(
+                            title: "Google로 시작하기",
+                            iconName: "g.circle.fill",
+                            bgColor: .white,
+                            textColor: Color(red: 60/255, green: 60/255, blue: 60/255)
+                        ) {
+                            // TODO: Google SDK 로그인 → idToken 받은 후 호출
+                            // authManager.signInWithSocialProvider(provider: "GOOGLE", accessToken: token)
+                        }
+
+                        // 구분선
+                        HStack {
+                            Rectangle().fill(Color.white.opacity(0.15)).frame(height: 1)
+                            Text("또는")
+                                .font(Theme.Fonts.caption())
+                                .foregroundColor(Theme.Colors.textTertiary)
+                            Rectangle().fill(Color.white.opacity(0.15)).frame(height: 1)
+                        }
+                        .padding(.vertical, 4)
 
                         // 게스트 로그인 버튼
                         Button {
@@ -95,7 +138,7 @@ struct LoginView: View {
                             }
                             .foregroundColor(Theme.Colors.textSecondary)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 52)
+                            .frame(height: 48)
                             .background(
                                 RoundedRectangle(cornerRadius: Theme.Radius.xlarge)
                                     .fill(Color.white.opacity(0.08))
@@ -115,7 +158,7 @@ struct LoginView: View {
                     }
                 }
                 .padding(.horizontal, 32)
-                .padding(.bottom, 60)
+                .padding(.bottom, 50)
             }
         }
         .onAppear {
@@ -148,6 +191,24 @@ struct LoginView: View {
                 .frame(width: 200, height: 200)
                 .blur(radius: 50)
                 .offset(x: -60, y: 300)
+        }
+    }
+
+    private func socialLoginButton(title: String, iconName: String, bgColor: Color, textColor: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                Image(systemName: iconName)
+                    .font(.system(size: 18, weight: .semibold))
+                Text(title)
+                    .font(Theme.Fonts.subtitle(16))
+            }
+            .foregroundColor(textColor)
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.Radius.xlarge)
+                    .fill(bgColor)
+            )
         }
     }
 

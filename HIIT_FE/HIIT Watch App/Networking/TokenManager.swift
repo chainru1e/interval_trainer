@@ -5,6 +5,8 @@ final class TokenManager {
 
     private let accessTokenKey = "com.hiit.accessToken"
     private let refreshTokenKey = "com.hiit.refreshToken"
+    private let userIdKey = "com.hiit.userId"
+    private let nicknameKey = "com.hiit.nickname"
 
     private init() {}
 
@@ -20,6 +22,22 @@ final class TokenManager {
         accessToken != nil
     }
 
+    var userId: Int? {
+        get { UserDefaults.standard.integer(forKey: userIdKey) }
+        set {
+            if let newValue {
+                UserDefaults.standard.set(newValue, forKey: userIdKey)
+            } else {
+                UserDefaults.standard.removeObject(forKey: userIdKey)
+            }
+        }
+    }
+
+    var nickname: String? {
+        get { UserDefaults.standard.string(forKey: nicknameKey) }
+        set { UserDefaults.standard.set(newValue, forKey: nicknameKey) }
+    }
+
     func saveTokens(accessToken: String, refreshToken: String) {
         KeychainHelper.save(key: accessTokenKey, value: accessToken)
         KeychainHelper.save(key: refreshTokenKey, value: refreshToken)
@@ -28,5 +46,7 @@ final class TokenManager {
     func clearTokens() {
         KeychainHelper.delete(key: accessTokenKey)
         KeychainHelper.delete(key: refreshTokenKey)
+        userId = nil
+        nickname = nil
     }
 }

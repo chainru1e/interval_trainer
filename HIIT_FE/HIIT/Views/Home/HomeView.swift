@@ -3,9 +3,8 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject var authManager: AuthManager
     @EnvironmentObject var localStore: LocalStore
-    @State private var weeklyStats: WeeklyStats = .empty
-    @State private var recentWorkouts: [WorkoutRecord] = []
-    @State private var activeGoals: [GoalRecord] = []
+    @State private var analysis: IntervalAnalysis = .empty
+    @State private var recentIntervals: [WorkoutRecord] = []
     @State private var isLoading = true
 
     var body: some View {
@@ -17,22 +16,14 @@ struct HomeView: View {
                     // Header
                     headerSection
 
-                    // Weekly Summary Cards
-                    weeklySummarySection
+                    // Interval Analysis Cards
+                    analysisSection
 
-                    // Weekly Chart
-                    WeeklyChartView(dailyDistances: weeklyStats.dailyDistances)
-                        .frame(height: 200)
-                        .glassBackground()
-                        .padding(.horizontal)
+                    // Calendar
+                    calendarSection
 
-                    // Active Goals
-                    if !activeGoals.isEmpty {
-                        goalsSection
-                    }
-
-                    // Recent Workouts
-                    recentWorkoutsSection
+                    // Recent Interval Workouts
+                    recentIntervalsSection
                 }
                 .padding(.vertical)
             }
@@ -47,6 +38,7 @@ struct HomeView: View {
     }
 
     // MARK: - Header
+
     private var headerSection: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(greetingText)
@@ -70,67 +62,79 @@ struct HomeView: View {
         }
     }
 
-    // MARK: - Weekly Summary
-    private var weeklySummarySection: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
-                MetricTile(
-                    icon: "map",
-                    title: "이번 주 거리",
-                    value: String(format: "%.1f km", weeklyStats.totalDistance / 1000.0),
+    // MARK: - Analysis Section
+
+    private var analysisSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("인터벌 분석")
+                .font(Theme.Fonts.subtitle())
+                .foregroundColor(Theme.Colors.textPrimary)
+                .padding(.horizontal)
+
+            LazyVGrid(columns: [
+                GridItem(.flexible(), spacing: 12),
+                GridItem(.flexible(), spacing: 12)
+            ], spacing: 12) {
+                AnalysisCardView(
+                    title: "VO2max",
+                    value: analysis.vo2max.map { String(format: "%.1f", $0) },
+                    unit: "ml/kg/min",
+                    grade: analysis.vo2maxGrade,
+                    icon: "lungs",
                     color: Theme.Colors.neonCyan
                 )
 
-                MetricTile(
-                    icon: "clock",
-                    title: "이번 주 시간",
-                    value: formatPeriodDuration(),
+                AnalysisCardView(
+                    title: "젖산역치",
+                    value: analysis.formattedLactateThreshold,
+                    unit: "페이스",
+                    grade: analysis.lactateThreshold != nil ? "역치 페이스" : nil,
+                    icon: "bolt.heart",
+                    color: Theme.Colors.neonOrange
+                )
+
+                AnalysisCardView(
+                    title: "러닝 이코노미",
+                    value: analysis.runningEconomy.map { String(format: "%.1f", $0) },
+                    unit: "ml/kg/km",
+                    grade: analysis.runningEconomy != nil ? "효율성" : nil,
+                    icon: "gauge.with.dots.needle.33percent",
                     color: Theme.Colors.neonGreen
                 )
 
-                MetricTile(
-                    icon: "flame",
-                    title: "이번 주 운동",
-                    value: "\(weeklyStats.workoutCount)회",
-                    color: Theme.Colors.neonOrange
+                AnalysisCardView(
+                    title: "트레이닝 효과",
+                    value: analysis.trainingEffect.map { String(format: "%.1f", $0) },
+                    unit: "/ 5.0",
+                    grade: analysis.trainingEffectGrade,
+                    icon: "chart.line.uptrend.xyaxis",
+                    color: Theme.Colors.neonPurple
                 )
             }
             .padding(.horizontal)
         }
     }
 
-    private func formatPeriodDuration() -> String {
-        let dur = weeklyStats.totalDuration
-        let hours = Int(dur) / 3600
-        let minutes = (Int(dur) % 3600) / 60
-        if hours > 0 { return "\(hours)시간 \(minutes)분" }
-        return "\(minutes)분"
-    }
+    // MARK: - Calendar Section
 
-    // MARK: - Goals Section
-    private var goalsSection: some View {
+    private var calendarSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("활성 목표")
+            Text("운동 캘린더")
                 .font(Theme.Fonts.subtitle())
                 .foregroundColor(Theme.Colors.textPrimary)
                 .padding(.horizontal)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
-                    ForEach(activeGoals, id: \.id) { goal in
-                        GoalProgressCard(goal: goal)
-                    }
-                }
+            IntervalCalendarView()
                 .padding(.horizontal)
-            }
         }
     }
 
-    // MARK: - Recent Workouts
-    private var recentWorkoutsSection: some View {
+    // MARK: - Recent Intervals
+
+    private var recentIntervalsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("최근 운동")
+                Text("최근 인터벌")
                     .font(Theme.Fonts.subtitle())
                     .foregroundColor(Theme.Colors.textPrimary)
 
@@ -144,10 +148,10 @@ struct HomeView: View {
             }
             .padding(.horizontal)
 
-            if recentWorkouts.isEmpty && !isLoading {
+            if recentIntervals.isEmpty && !isLoading {
                 emptyWorkoutCard
             } else {
-                ForEach(recentWorkouts, id: \.id) { workout in
+                ForEach(recentIntervals, id: \.id) { workout in
                     workoutCard(workout)
                         .padding(.horizontal)
                 }
@@ -161,11 +165,11 @@ struct HomeView: View {
                 .font(.system(size: 40))
                 .foregroundColor(Theme.Colors.textTertiary)
 
-            Text("아직 운동 기록이 없어요")
+            Text("아직 인터벌 기록이 없어요")
                 .font(Theme.Fonts.body())
                 .foregroundColor(Theme.Colors.textSecondary)
 
-            Text("러닝 탭에서 첫 운동을 시작해보세요!")
+            Text("러닝 탭에서 첫 인터벌 운동을 시작해보세요!")
                 .font(Theme.Fonts.caption())
                 .foregroundColor(Theme.Colors.textTertiary)
         }
@@ -180,18 +184,18 @@ struct HomeView: View {
             // Icon
             ZStack {
                 Circle()
-                    .fill(accentColor(for: workout.workoutType).opacity(0.15))
+                    .fill(Theme.Colors.neonOrange.opacity(0.15))
                     .frame(width: 44, height: 44)
 
                 Image(systemName: workout.workoutIcon)
                     .font(.system(size: 18))
-                    .foregroundColor(accentColor(for: workout.workoutType))
+                    .foregroundColor(Theme.Colors.neonOrange)
             }
 
             // Info
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(workout.workoutTypeName)
+                    Text("인터벌 러닝")
                         .font(Theme.Fonts.body(15))
                         .foregroundColor(Theme.Colors.textPrimary)
 
@@ -224,23 +228,38 @@ struct HomeView: View {
         .glassBackground()
     }
 
-    private func accentColor(for type: String) -> Color {
-        switch type {
-        case "BASIC": return Theme.Colors.neonCyan
-        case "TRACK": return Theme.Colors.neonPurple
-        case "TREADMILL": return Theme.Colors.neonGreen
-        case "INTERVAL_TRACK": return Theme.Colors.neonOrange
-        default: return Theme.Colors.neonCyan
-        }
-    }
+    // MARK: - Data Loading
 
-    // MARK: - Data Loading (로컬)
     private func loadData() {
         isLoading = true
-        weeklyStats = localStore.getWeeklyStats()
-        recentWorkouts = localStore.getRecentWorkouts(count: 3)
-        activeGoals = localStore.getActiveGoals()
-        localStore.updateGoalProgress()
+
+        // Load recent interval workouts only
+        let allWorkouts = localStore.getAllWorkouts()
+        recentIntervals = Array(
+            allWorkouts
+                .filter { $0.workoutType == "INTERVAL_TRACK" }
+                .prefix(5)
+        )
+
+        // Load analysis from backend (placeholder for now)
+        loadAnalysis()
+
         isLoading = false
+    }
+
+    private func loadAnalysis() {
+        guard authManager.isAuthenticated, !authManager.isGuest else { return }
+
+        Task {
+            do {
+                let dto = try await APIClient.shared.request(AnalysisEndpoint.summary, responseType: AnalysisResponseDTO.self)
+                await MainActor.run {
+                    analysis = IntervalAnalysis.from(dto)
+                }
+            } catch {
+                // Silently fail — analysis cards will show placeholder state
+                print("[HomeView] Analysis load failed: \(error)")
+            }
+        }
     }
 }

@@ -41,6 +41,58 @@ final class AuthManager: NSObject, ObservableObject {
         isLoading = true
     }
 
+    // MARK: - 소셜 로그인 (네이버, 카카오, 구글)
+
+    /// 소셜 로그인 공통 처리: 각 SDK에서 받은 토큰으로 백엔드 인증
+    func signInWithSocialProvider(provider: String, accessToken: String) {
+        isLoading = true
+        errorMessage = nil
+
+        Task {
+            do {
+                let request = SocialAuthRequest(accessToken: accessToken)
+
+                let endpoint: AuthEndpoint
+                switch provider {
+                case "NAVER":
+                    endpoint = .loginWithNaver(request)
+                case "KAKAO":
+                    endpoint = .loginWithKakao(request)
+                case "GOOGLE":
+                    endpoint = .loginWithGoogle(request)
+                default:
+                    throw APIError.invalidResponse
+                }
+
+                let response = try await APIClient.shared.request(
+                    endpoint,
+                    responseType: AuthResponseDTO.self
+                )
+
+                tokenManager.saveTokens(
+                    accessToken: response.accessToken,
+                    refreshToken: response.refreshToken
+                )
+                tokenManager.saveUser(
+                    id: response.user.id,
+                    nickname: response.user.nickname
+                )
+
+                isAuthenticated = true
+                isOfflineMode = false
+                isLoading = false
+                errorMessage = nil
+
+                // Watch에 토큰 전송
+                WatchSessionManager.shared.sendAuthToWatch()
+            } catch {
+                print("[AuthManager] \(provider) 로그인 실패: \(error.localizedDescription)")
+                isLoading = false
+                errorMessage = "\(provider) 로그인에 실패했습니다"
+            }
+        }
+    }
+
     // MARK: - 게스트 로그인
     func signInAsGuest() {
         UserDefaults.standard.set(true, forKey: Self.isGuestKey)
@@ -58,6 +110,9 @@ final class AuthManager: NSObject, ObservableObject {
         UserDefaults.standard.removeObject(forKey: Self.isGuestKey)
         isAuthenticated = false
         isOfflineMode = false
+
+        // Watch에 로그아웃 전송
+        WatchSessionManager.shared.sendLogoutToWatch()
     }
 
     // MARK: - Send token to backend
@@ -86,6 +141,9 @@ final class AuthManager: NSObject, ObservableObject {
             isOfflineMode = false
             isLoading = false
             errorMessage = nil
+
+            // Watch에 토큰 전송
+            WatchSessionManager.shared.sendAuthToWatch()
         } catch {
             // 백엔드 실패 시 오프라인 모드로 fallback
             print("[AuthManager] 백엔드 인증 실패, 오프라인 모드 진입: \(error.localizedDescription)")
@@ -170,10 +228,13 @@ extension AuthManager: ASAuthorizationControllerDelegate {
 // MARK: - ASAuthorizationControllerPresentationContextProviding
 extension AuthManager: ASAuthorizationControllerPresentationContextProviding {
     nonisolated func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
-        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-              let window = scene.windows.first(where: { $0.isKeyWindow }) else {
-            return UIWindow()
+        MainActor.assumeIsolated {
+            guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                  let window = scene.windows.first(where: { $0.isKeyWindow }) else {
+                let fallbackScene = UIApplication.shared.connectedScenes.first as! UIWindowScene
+                return UIWindow(windowScene: fallbackScene)
+            }
+            return window
         }
-        return window
     }
 }

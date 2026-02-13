@@ -22,6 +22,9 @@ struct HIITApp: App {
         WindowGroup {
             HomeView()
                 .onAppear {
+                    // Watch ↔ iPhone 세션 활성화
+                    WatchSessionManager.shared.activate()
+
                     // 이전에 권한이 부여되었는지 확인
                     healthKitManager.checkAuthorizationStatus()
                     if !healthKitManager.isAuthorized {

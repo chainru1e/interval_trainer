@@ -7,7 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "users")
+@Table(name = "users", uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"authProvider", "providerId"})
+})
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -18,14 +20,31 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
-    private String appleId;  // Apple Sign In 고유 ID
+    // --- 레거시: 기존 Apple 전용 필드 (하위 호환) ---
+    @Column(unique = true)
+    private String appleId;
+
+    // --- 소셜 로그인 공통 필드 ---
+    @Column(length = 20, nullable = false)
+    @Builder.Default
+    private String authProvider = "APPLE";  // APPLE, NAVER, KAKAO, GOOGLE
+
+    @Column(nullable = false)
+    private String providerId;  // 각 provider의 고유 사용자 ID
+
+    @Column(length = 255)
+    private String email;
 
     @Column(length = 50)
     private String nickname;
 
     @Column(length = 255)
     private String profileImageUrl;
+
+    // --- 소셜 기능 ---
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean isWorkoutVisible = true;  // 소셜 피드에 운동 공개 여부
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
@@ -45,6 +64,10 @@ public class User {
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
+        // 레거시 호환: Apple 로그인 시 appleId도 채워줌
+        if ("APPLE".equals(authProvider) && appleId == null) {
+            appleId = providerId;
+        }
     }
 
     @PreUpdate

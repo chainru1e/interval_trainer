@@ -1,6 +1,7 @@
 package com.hiit.controller;
 
 import com.hiit.dto.request.AuthRequest;
+import com.hiit.dto.request.SocialAuthRequest;
 import com.hiit.dto.response.AuthResponse;
 import com.hiit.service.AuthService;
 import jakarta.validation.Valid;
@@ -22,6 +23,36 @@ public class AuthController {
     @PostMapping("/apple")
     public ResponseEntity<AuthResponse> loginWithApple(@Valid @RequestBody AuthRequest request) {
         AuthResponse response = authService.loginWithApple(request);
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * 네이버 로그인
+     * POST /api/auth/naver
+     */
+    @PostMapping("/naver")
+    public ResponseEntity<AuthResponse> loginWithNaver(@Valid @RequestBody SocialAuthRequest request) {
+        AuthResponse response = authService.loginWithNaver(request);
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * 카카오 로그인
+     * POST /api/auth/kakao
+     */
+    @PostMapping("/kakao")
+    public ResponseEntity<AuthResponse> loginWithKakao(@Valid @RequestBody SocialAuthRequest request) {
+        AuthResponse response = authService.loginWithKakao(request);
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * 구글 로그인
+     * POST /api/auth/google
+     */
+    @PostMapping("/google")
+    public ResponseEntity<AuthResponse> loginWithGoogle(@Valid @RequestBody SocialAuthRequest request) {
+        AuthResponse response = authService.loginWithGoogle(request);
         return ResponseEntity.ok(response);
     }
 

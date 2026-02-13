@@ -30,6 +30,7 @@ struct HIITApp: App {
             .preferredColorScheme(.dark)
             .onAppear {
                 appState.startSync(localStore: localStore)
+                WatchSessionManager.shared.activate()
             }
         }
     }

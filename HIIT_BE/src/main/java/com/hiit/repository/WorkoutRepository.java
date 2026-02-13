@@ -51,4 +51,7 @@ public interface WorkoutRepository extends JpaRepository<Workout, Long> {
     @Query("SELECT MIN(w.avgPace) FROM Workout w WHERE w.user.id = :userId AND w.distance >= :minDistance")
     Double findBestPaceByUserIdAndMinDistance(@Param("userId") Long userId,
                                                @Param("minDistance") Double minDistance);
+
+    // 소셜 피드: 여러 유저의 운동 기록 (최신순)
+    Page<Workout> findByUserIdInOrderByStartTimeDesc(List<Long> userIds, Pageable pageable);
 }

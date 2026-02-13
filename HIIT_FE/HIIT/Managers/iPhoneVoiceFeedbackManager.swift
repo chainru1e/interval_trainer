@@ -15,14 +15,34 @@ import Combine
 // MARK: - Voice Language
 
 enum VoiceLanguage: String, CaseIterable {
+    case system = "system"
     case korean = "ko-KR"
     case english = "en-US"
 
     var displayName: String {
         switch self {
+        case .system: return "시스템"
         case .korean: return "한국어"
         case .english: return "English"
         }
+    }
+
+    /// 실제 사용할 언어 코드 (system인 경우 시스템 언어에서 판별)
+    var resolvedLanguageCode: String {
+        switch self {
+        case .system:
+            let systemLang = Locale.current.language.languageCode?.identifier ?? "ko"
+            return systemLang == "en" ? "en-US" : "ko-KR"
+        case .korean:
+            return "ko-KR"
+        case .english:
+            return "en-US"
+        }
+    }
+
+    /// 실제 언어가 한국어인지 판별
+    var isKorean: Bool {
+        return resolvedLanguageCode == "ko-KR"
     }
 }
 
@@ -52,8 +72,8 @@ class VoiceFeedbackManager: ObservableObject {
 
     private init() {
         self.isEnabled = UserDefaults.standard.object(forKey: "voiceFeedbackEnabled") as? Bool ?? true
-        let savedLanguage = UserDefaults.standard.string(forKey: "voiceFeedbackLanguage") ?? VoiceLanguage.korean.rawValue
-        self.language = VoiceLanguage(rawValue: savedLanguage) ?? .korean
+        let savedLanguage = UserDefaults.standard.string(forKey: "voiceFeedbackLanguage") ?? VoiceLanguage.system.rawValue
+        self.language = VoiceLanguage(rawValue: savedLanguage) ?? .system
         setupAudioSession()
     }
 
@@ -82,7 +102,7 @@ class VoiceFeedbackManager: ObservableObject {
     func announceWorkoutStart() {
         guard isEnabled else { return }
         resetMilestones()
-        let text = language == .korean ? "운동을 시작합니다" : "Workout started"
+        let text = language.isKorean ? "운동을 시작합니다" : "Workout started"
         speak(text)
     }
 
@@ -90,7 +110,7 @@ class VoiceFeedbackManager: ObservableObject {
         guard isEnabled else { return }
         resetMilestones()
         let text: String
-        if language == .korean {
+        if language.isKorean {
             text = "인터벌 러닝을 시작합니다. \(sets)세트, \(distance)미터"
         } else {
             text = "Starting interval running. \(sets) sets, \(distance) meters"
@@ -108,7 +128,7 @@ class VoiceFeedbackManager: ObservableObject {
         let totalSeconds = Int(totalTime) % 60
 
         let text: String
-        if language == .korean {
+        if language.isKorean {
             text = "운동 완료. " +
                    "총 거리 \(formatDistanceKorean(distanceKm)), " +
                    "총 시간 \(totalMinutes)분 \(totalSeconds)초, " +
@@ -132,7 +152,7 @@ class VoiceFeedbackManager: ObservableObject {
         let distanceKm = distance / 1000.0
 
         let text: String
-        if language == .korean {
+        if language.isKorean {
             let lapText = numberToKorean(lapNumber)
             let distanceText = formatDistanceKorean(distanceKm)
             if isRecoveryLap {
@@ -158,7 +178,7 @@ class VoiceFeedbackManager: ObservableObject {
         guard isEnabled else { return }
 
         let text: String
-        if language == .korean {
+        if language.isKorean {
             if toSprint {
                 text = "\(setNumber)세트 질주 시작"
             } else {
@@ -191,7 +211,7 @@ class VoiceFeedbackManager: ObservableObject {
         let totalSeconds = Int(elapsedTime) % 60
 
         let text: String
-        if language == .korean {
+        if language.isKorean {
             text = "\(currentKm)킬로미터 달성. " +
                    "시간 \(totalMinutes)분 \(totalSeconds)초, " +
                    "평균 페이스 \(paceMinutes)분 \(paceSeconds)초"
@@ -209,7 +229,7 @@ class VoiceFeedbackManager: ObservableObject {
         guard isEnabled else { return }
 
         let text: String
-        if language == .korean {
+        if language.isKorean {
             if isSlow {
                 text = "페이스가 느립니다. 목표보다 \(abs(diffSeconds))초 느림"
             } else {
@@ -229,13 +249,13 @@ class VoiceFeedbackManager: ObservableObject {
 
     func announcePause() {
         guard isEnabled else { return }
-        let text = language == .korean ? "일시정지" : "Paused"
+        let text = language.isKorean ? "일시정지" : "Paused"
         speak(text)
     }
 
     func announceResume() {
         guard isEnabled else { return }
-        let text = language == .korean ? "다시 시작" : "Resumed"
+        let text = language.isKorean ? "다시 시작" : "Resumed"
         speak(text)
     }
 
@@ -244,7 +264,7 @@ class VoiceFeedbackManager: ObservableObject {
     func announceAllSetsComplete(totalSets: Int) {
         guard isEnabled else { return }
         let text: String
-        if language == .korean {
+        if language.isKorean {
             text = "\(totalSets)세트 모두 완료! 수고하셨습니다"
         } else {
             text = "All \(totalSets) sets complete! Great job"
@@ -261,7 +281,7 @@ class VoiceFeedbackManager: ObservableObject {
         }
 
         let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = AVSpeechSynthesisVoice(language: language.rawValue)
+        utterance.voice = AVSpeechSynthesisVoice(language: language.resolvedLanguageCode)
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
         utterance.pitchMultiplier = 1.0
         utterance.volume = 1.0

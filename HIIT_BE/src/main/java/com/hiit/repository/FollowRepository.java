@@ -5,8 +5,11 @@ import com.hiit.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -29,4 +32,10 @@ public interface FollowRepository extends JpaRepository<Follow, Long> {
 
     // 팔로우 취소
     void deleteByFollowerIdAndFollowingId(Long followerId, Long followingId);
+
+    // 상호 팔로잉 (mutual follow = 친구) 목록
+    @Query("SELECT f1.following FROM Follow f1 " +
+           "WHERE f1.follower.id = :userId " +
+           "AND EXISTS (SELECT 1 FROM Follow f2 WHERE f2.follower = f1.following AND f2.following = f1.follower)")
+    List<User> findMutualFollows(@Param("userId") Long userId);
 }
