@@ -9,38 +9,38 @@ struct AnalysisCardView: View {
     let color: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Layout.scaled(10)) {
+            HStack(spacing: Theme.Layout.spacingS) {
                 Image(systemName: icon)
-                    .font(.system(size: 14))
+                    .font(.system(size: Theme.FontSize.captionLarge))
                     .foregroundColor(color)
 
                 Text(title)
-                    .font(Theme.Fonts.caption(12))
+                    .font(Theme.Fonts.caption(Theme.FontSize.caption))
                     .foregroundColor(Theme.Colors.textSecondary)
             }
 
             if let value = value {
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
                     Text(value)
-                        .font(Theme.Fonts.metric(28))
+                        .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                         .foregroundColor(Theme.Colors.textPrimary)
 
                     Text(unit)
-                        .font(Theme.Fonts.caption(11))
+                        .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
             } else {
                 Text("—")
-                    .font(Theme.Fonts.metric(28))
+                    .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
 
             if let grade = grade {
                 Text(grade)
-                    .font(Theme.Fonts.caption(11))
+                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                     .foregroundColor(color)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, Theme.Layout.spacingS)
                     .padding(.vertical, 3)
                     .background(
                         Capsule()
@@ -48,12 +48,12 @@ struct AnalysisCardView: View {
                     )
             } else {
                 Text("분석 대기중")
-                    .font(Theme.Fonts.caption(11))
+                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
+        .padding(Theme.Layout.spacingL)
         .background(
             RoundedRectangle(cornerRadius: Theme.Radius.large)
                 .fill(Color.white.opacity(0.06))

@@ -17,7 +17,7 @@ struct FollowListView: View {
         ZStack {
             Theme.Gradients.backgroundGradient.ignoresSafeArea()
 
-            VStack(spacing: 16) {
+            VStack(spacing: Theme.Layout.spacingL) {
                 // Tab Selector
                 tabSelector
 
@@ -58,20 +58,20 @@ struct FollowListView: View {
                         selectedTab = tab
                     }
                 } label: {
-                    VStack(spacing: 8) {
-                        HStack(spacing: 4) {
+                    VStack(spacing: Theme.Layout.spacingS) {
+                        HStack(spacing: Theme.Layout.spacingXS) {
                             Text(tab.rawValue)
-                                .font(Theme.Fonts.subtitle(15))
+                                .font(Theme.Fonts.subtitle(Theme.FontSize.bodySmall))
                                 .foregroundColor(selectedTab == tab ? Theme.Colors.textPrimary : Theme.Colors.textTertiary)
 
                             Text("\(tabCount(for: tab))")
-                                .font(Theme.Fonts.caption(12))
+                                .font(Theme.Fonts.caption(Theme.FontSize.caption))
                                 .foregroundColor(selectedTab == tab ? Theme.Colors.neonCyan : Theme.Colors.textTertiary)
                         }
 
                         Rectangle()
                             .fill(selectedTab == tab ? Theme.Colors.neonCyan : Color.clear)
-                            .frame(height: 2)
+                            .frame(height: Theme.Layout.scaled(2))
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -90,7 +90,7 @@ struct FollowListView: View {
                 emptyState
             } else {
                 ScrollView(showsIndicators: false) {
-                    LazyVStack(spacing: 8) {
+                    LazyVStack(spacing: Theme.Layout.spacingS) {
                         ForEach(items) { item in
                             userRow(item)
                         }
@@ -102,27 +102,27 @@ struct FollowListView: View {
     }
 
     private func userRow(_ user: FollowResponseDTO) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Layout.spacingM) {
             // Avatar
             ZStack {
                 Circle()
                     .fill(Theme.Gradients.iceGradient)
-                    .frame(width: 44, height: 44)
+                    .frame(width: Theme.Layout.avatarMedium, height: Theme.Layout.avatarMedium)
 
                 Text(String((user.nickname ?? "?").prefix(1)))
-                    .font(Theme.Fonts.body(16))
+                    .font(Theme.Fonts.body(Theme.FontSize.body))
                     .foregroundColor(.white)
             }
 
             // Name
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.Layout.scaled(2)) {
                 Text(user.nickname ?? "Unknown")
-                    .font(Theme.Fonts.body(15))
+                    .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 if let dateStr = user.followedAt {
                     Text(formatDate(dateStr))
-                        .font(Theme.Fonts.caption(11))
+                        .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
             }
@@ -135,10 +135,10 @@ struct FollowListView: View {
                     unfollowUser(user)
                 } label: {
                     Text("팔로잉")
-                        .font(Theme.Fonts.caption(12))
+                        .font(Theme.Fonts.caption(Theme.FontSize.caption))
                         .foregroundColor(Theme.Colors.textSecondary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
+                        .padding(.horizontal, Theme.Layout.spacingM)
+                        .padding(.vertical, Theme.Layout.scaled(6))
                         .background(
                             Capsule()
                                 .fill(Theme.Colors.surfaceLight)
@@ -146,18 +146,18 @@ struct FollowListView: View {
                 }
             }
         }
-        .padding(12)
+        .padding(Theme.Layout.spacingM)
         .glassBackground()
     }
 
     // MARK: - Empty State
 
     private var emptyState: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Theme.Layout.spacingL) {
             Spacer()
 
             Image(systemName: selectedTab == .following ? "person.badge.plus" : "person.2")
-                .font(.system(size: 40))
+                .font(.system(size: Theme.Layout.scaled(40)))
                 .foregroundColor(Theme.Colors.textTertiary)
 
             Text(selectedTab == .following

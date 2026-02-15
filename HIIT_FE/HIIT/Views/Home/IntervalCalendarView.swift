@@ -22,21 +22,21 @@ struct IntervalCalendarView: View {
     private let weekdays = ["월", "화", "수", "목", "금", "토", "일"]
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Theme.Layout.spacingL) {
             // Month navigation
             HStack {
                 Button {
                     withAnimation { changeMonth(by: -1) }
                 } label: {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: Theme.FontSize.body, weight: .semibold))
                         .foregroundColor(Theme.Colors.textSecondary)
                 }
 
                 Spacer()
 
                 Text(monthFormatter.string(from: currentMonth))
-                    .font(Theme.Fonts.subtitle(18))
+                    .font(Theme.Fonts.subtitle(Theme.FontSize.subtitle))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 Spacer()
@@ -45,7 +45,7 @@ struct IntervalCalendarView: View {
                     withAnimation { changeMonth(by: 1) }
                 } label: {
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: Theme.FontSize.body, weight: .semibold))
                         .foregroundColor(Theme.Colors.textSecondary)
                 }
             }
@@ -54,7 +54,7 @@ struct IntervalCalendarView: View {
             HStack(spacing: 0) {
                 ForEach(weekdays, id: \.self) { day in
                     Text(day)
-                        .font(Theme.Fonts.caption(12))
+                        .font(Theme.Fonts.caption(Theme.FontSize.caption))
                         .foregroundColor(Theme.Colors.textTertiary)
                         .frame(maxWidth: .infinity)
                 }
@@ -62,32 +62,32 @@ struct IntervalCalendarView: View {
 
             // Calendar grid
             let days = generateDaysInMonth()
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: Theme.Layout.spacingS) {
                 ForEach(days, id: \.self) { day in
                     if day == 0 {
                         Text("")
-                            .frame(height: 36)
+                            .frame(height: Theme.Layout.scaled(36))
                     } else {
                         let dateStr = dateString(for: day)
                         let hasWorkout = workoutDates.contains(dateStr)
                         let isToday = isCurrentDay(day)
 
-                        VStack(spacing: 2) {
+                        VStack(spacing: Theme.Layout.scaled(2)) {
                             Text("\(day)")
-                                .font(Theme.Fonts.body(14))
+                                .font(Theme.Fonts.body(Theme.FontSize.captionLarge))
                                 .foregroundColor(isToday ? Theme.Colors.neonOrange : Theme.Colors.textPrimary)
                                 .fontWeight(isToday ? .bold : .regular)
 
                             Circle()
                                 .fill(hasWorkout ? Theme.Colors.neonOrange : Color.clear)
-                                .frame(width: 6, height: 6)
+                                .frame(width: Theme.Layout.scaled(6), height: Theme.Layout.scaled(6))
                         }
-                        .frame(height: 36)
+                        .frame(height: Theme.Layout.scaled(36))
                     }
                 }
             }
         }
-        .padding(16)
+        .padding(Theme.Layout.spacingL)
         .background(
             RoundedRectangle(cornerRadius: Theme.Radius.large)
                 .fill(Color.white.opacity(0.06))

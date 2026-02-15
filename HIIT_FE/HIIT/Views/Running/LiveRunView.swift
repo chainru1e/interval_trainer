@@ -54,11 +54,11 @@ struct LiveRunView: View {
         VStack(spacing: 0) {
             // Timer
             Text(formatTime(locationManager.elapsedTime))
-                .font(Theme.Fonts.hero(56))
+                .font(Theme.Fonts.hero(Theme.FontSize.heroLarge))
                 .foregroundColor(Theme.Colors.textPrimary)
                 .monospacedDigit()
                 .shadow(color: Theme.Colors.neonCyan.opacity(0.3), radius: 12)
-                .padding(.top, 60)
+                .padding(.top, Theme.Layout.scaled(60))
 
             Spacer()
 
@@ -66,7 +66,7 @@ struct LiveRunView: View {
             LazyVGrid(columns: [
                 GridItem(.flexible()),
                 GridItem(.flexible())
-            ], spacing: 20) {
+            ], spacing: Theme.Layout.paddingH) {
                 metricBox(
                     label: "거리",
                     value: String(format: "%.2f", locationManager.totalDistance / 1000),
@@ -92,12 +92,12 @@ struct LiveRunView: View {
                     color: Theme.Colors.neonPurple
                 )
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, Theme.Layout.spacingXL)
 
             Spacer()
 
             // Controls
-            HStack(spacing: 40) {
+            HStack(spacing: Theme.Layout.spacingHuge) {
                 // Stop
                 Button {
                     locationManager.stopTracking()
@@ -113,9 +113,9 @@ struct LiveRunView: View {
                     }
                 } label: {
                     Image(systemName: "stop.fill")
-                        .font(.system(size: 24))
+                        .font(.system(size: Theme.FontSize.title))
                         .foregroundColor(Theme.Colors.neonRed)
-                        .frame(width: 64, height: 64)
+                        .frame(width: Theme.Layout.controlButtonSmall, height: Theme.Layout.controlButtonSmall)
                         .background(Theme.Colors.neonRed.opacity(0.15))
                         .clipShape(Circle())
                         .overlay(Circle().stroke(Theme.Colors.neonRed.opacity(0.3), lineWidth: 2))
@@ -133,9 +133,9 @@ struct LiveRunView: View {
                     }
                 } label: {
                     Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                        .font(.system(size: 28))
+                        .font(.system(size: Theme.FontSize.titleLarge))
                         .foregroundColor(.white)
-                        .frame(width: 80, height: 80)
+                        .frame(width: Theme.Layout.controlButtonLarge, height: Theme.Layout.controlButtonLarge)
                         .background(
                             LinearGradient(
                                 colors: [Theme.Colors.neonCyan, Theme.Colors.neonPurple],
@@ -146,30 +146,30 @@ struct LiveRunView: View {
                         .shadow(color: Theme.Colors.neonCyan.opacity(0.5), radius: 16)
                 }
             }
-            .padding(.bottom, 60)
+            .padding(.bottom, Theme.Layout.scaled(60))
         }
     }
 
     private func metricBox(label: String, value: String, unit: String, color: Color) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Theme.Layout.scaled(6)) {
             Text(label)
-                .font(Theme.Fonts.caption(12))
+                .font(Theme.Fonts.caption(Theme.FontSize.caption))
                 .foregroundColor(Theme.Colors.textSecondary)
 
-            HStack(alignment: .lastTextBaseline, spacing: 2) {
+            HStack(alignment: .lastTextBaseline, spacing: Theme.Layout.scaled(2)) {
                 Text(value)
-                    .font(Theme.Fonts.metric(36))
+                    .font(Theme.Fonts.metric(Theme.FontSize.metricLarge))
                     .foregroundColor(Theme.Colors.textPrimary)
                     .shadow(color: color.opacity(0.3), radius: 8)
                     .monospacedDigit()
 
                 Text(unit)
-                    .font(Theme.Fonts.caption(12))
+                    .font(Theme.Fonts.caption(Theme.FontSize.caption))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
+        .padding(.vertical, Theme.Layout.spacingL)
         .glassBackground()
     }
 

@@ -45,9 +45,9 @@ struct IntervalSetupView: View {
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.system(size: Theme.FontSize.body, weight: .semibold))
                         Text("뒤로")
-                            .font(Theme.Fonts.body(16))
+                            .font(Theme.Fonts.body(Theme.FontSize.body))
                     }
                     .foregroundColor(Theme.Colors.neonOrange)
                 }
@@ -55,20 +55,20 @@ struct IntervalSetupView: View {
                 Spacer()
 
                 Text("인터벌 설정")
-                    .font(Theme.Fonts.subtitle(18))
+                    .font(Theme.Fonts.subtitle(Theme.FontSize.subtitle))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 Spacer()
 
                 // Invisible spacer for centering
-                Color.clear.frame(width: 60, height: 1)
+                Color.clear.frame(width: Theme.Layout.scaled(60), height: 1)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 12)
+            .padding(.horizontal, Theme.Layout.paddingH)
+            .padding(.top, Theme.Layout.spacingS)
+            .padding(.bottom, Theme.Layout.spacingM)
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 14) {
+                VStack(spacing: Theme.Layout.scaled(14)) {
                     // Sets
                     settingCard(
                         icon: "repeat",
@@ -81,21 +81,21 @@ struct IntervalSetupView: View {
                                 if config.totalSets > 1 { config.totalSets -= 1 }
                             } label: {
                                 Image(systemName: "minus.circle.fill")
-                                    .font(.system(size: 28))
+                                    .font(.system(size: Theme.FontSize.titleLarge))
                                     .foregroundColor(Theme.Colors.neonOrange.opacity(config.totalSets > 1 ? 1 : 0.3))
                             }
                             .disabled(config.totalSets <= 1)
 
                             Text("\(config.totalSets)")
-                                .font(Theme.Fonts.metric(32))
+                                .font(Theme.Fonts.metric(Theme.FontSize.metric))
                                 .foregroundColor(Theme.Colors.textPrimary)
-                                .frame(width: 60)
+                                .frame(width: Theme.Layout.scaled(60))
 
                             Button {
                                 if config.totalSets < 20 { config.totalSets += 1 }
                             } label: {
                                 Image(systemName: "plus.circle.fill")
-                                    .font(.system(size: 28))
+                                    .font(.system(size: Theme.FontSize.titleLarge))
                                     .foregroundColor(Theme.Colors.neonOrange.opacity(config.totalSets < 20 ? 1 : 0.3))
                             }
                             .disabled(config.totalSets >= 20)
@@ -115,13 +115,13 @@ struct IntervalSetupView: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Text("\(config.sprintDistance)")
-                                    .font(Theme.Fonts.metric(28))
+                                    .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                                     .foregroundColor(Theme.Colors.textPrimary)
                                 Text("m")
-                                    .font(Theme.Fonts.caption(14))
+                                    .font(Theme.Fonts.caption(Theme.FontSize.captionLarge))
                                     .foregroundColor(Theme.Colors.textTertiary)
                                 Image(systemName: "chevron.down")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.system(size: Theme.FontSize.caption, weight: .semibold))
                                     .foregroundColor(Theme.Colors.neonRed)
                             }
                         }
@@ -140,13 +140,13 @@ struct IntervalSetupView: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Text(config.sprintPaceString)
-                                    .font(Theme.Fonts.metric(28))
+                                    .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                                     .foregroundColor(Theme.Colors.neonRed)
                                 Text("/km")
-                                    .font(Theme.Fonts.caption(13))
+                                    .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
                                     .foregroundColor(Theme.Colors.textTertiary)
                                 Image(systemName: "chevron.down")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.system(size: Theme.FontSize.caption, weight: .semibold))
                                     .foregroundColor(Theme.Colors.neonRed)
                             }
                         }
@@ -165,13 +165,13 @@ struct IntervalSetupView: View {
                         } label: {
                             HStack(spacing: 4) {
                                 Text(config.recoveryPaceString)
-                                    .font(Theme.Fonts.metric(28))
+                                    .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                                     .foregroundColor(Theme.Colors.neonCyan)
                                 Text("/km")
-                                    .font(Theme.Fonts.caption(13))
+                                    .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
                                     .foregroundColor(Theme.Colors.textTertiary)
                                 Image(systemName: "chevron.down")
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.system(size: Theme.FontSize.caption, weight: .semibold))
                                     .foregroundColor(Theme.Colors.neonCyan)
                             }
                         }
@@ -191,21 +191,21 @@ struct IntervalSetupView: View {
                                 if config.paceAlertThreshold > 1 { config.paceAlertThreshold -= 1 }
                             } label: {
                                 Image(systemName: "minus.circle.fill")
-                                    .font(.system(size: 28))
+                                    .font(.system(size: Theme.FontSize.titleLarge))
                                     .foregroundColor(Theme.Colors.neonYellow.opacity(config.paceAlertThreshold > 1 ? 1 : 0.3))
                             }
                             .disabled(config.paceAlertThreshold <= 1)
 
                             Text("±\(config.paceAlertThreshold)s")
-                                .font(Theme.Fonts.metric(28))
+                                .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                                 .foregroundColor(Theme.Colors.textPrimary)
-                                .frame(width: 80)
+                                .frame(width: Theme.Layout.iconCircleLarge)
 
                             Button {
                                 if config.paceAlertThreshold < 30 { config.paceAlertThreshold += 1 }
                             } label: {
                                 Image(systemName: "plus.circle.fill")
-                                    .font(.system(size: 28))
+                                    .font(.system(size: Theme.FontSize.titleLarge))
                                     .foregroundColor(Theme.Colors.neonYellow.opacity(config.paceAlertThreshold < 30 ? 1 : 0.3))
                             }
                             .disabled(config.paceAlertThreshold >= 30)
@@ -226,26 +226,26 @@ struct IntervalSetupView: View {
                                 if config.lane > 1 { config.lane -= 1 }
                             } label: {
                                 Image(systemName: "minus.circle.fill")
-                                    .font(.system(size: 28))
+                                    .font(.system(size: Theme.FontSize.titleLarge))
                                     .foregroundColor(Theme.Colors.neonPurple.opacity(config.lane > 1 ? 1 : 0.3))
                             }
                             .disabled(config.lane <= 1)
 
                             VStack(spacing: 2) {
                                 Text("\(config.lane)")
-                                    .font(Theme.Fonts.metric(32))
+                                    .font(Theme.Fonts.metric(Theme.FontSize.metric))
                                     .foregroundColor(Theme.Colors.textPrimary)
                                 Text("\(config.lapDistance)m/랩")
-                                    .font(Theme.Fonts.caption(11))
+                                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                                     .foregroundColor(Theme.Colors.textTertiary)
                             }
-                            .frame(width: 80)
+                            .frame(width: Theme.Layout.iconCircleLarge)
 
                             Button {
                                 if config.lane < 8 { config.lane += 1 }
                             } label: {
                                 Image(systemName: "plus.circle.fill")
-                                    .font(.system(size: 28))
+                                    .font(.system(size: Theme.FontSize.titleLarge))
                                     .foregroundColor(Theme.Colors.neonPurple.opacity(config.lane < 8 ? 1 : 0.3))
                             }
                             .disabled(config.lane >= 8)
@@ -255,7 +255,7 @@ struct IntervalSetupView: View {
                     .opacity(animateIn ? 1 : 0)
 
                     // Summary Info
-                    HStack(spacing: 16) {
+                    HStack(spacing: Theme.Layout.spacingL) {
                         infoTag(
                             label: "예상 거리",
                             value: String(format: "%.1fkm", Double(config.estimatedTotalDistance) / 1000),
@@ -272,8 +272,8 @@ struct IntervalSetupView: View {
                             color: Theme.Colors.neonCyan
                         )
                     }
-                    .padding(.horizontal, 4)
-                    .padding(.top, 4)
+                    .padding(.horizontal, Theme.Layout.spacingXS)
+                    .padding(.top, Theme.Layout.spacingXS)
 
                     // Start Button
                     Button {
@@ -282,23 +282,23 @@ struct IntervalSetupView: View {
                             showRunning = true
                         }
                     } label: {
-                        HStack(spacing: 10) {
+                        HStack(spacing: Theme.Layout.scaled(10)) {
                             Image(systemName: "flame.fill")
-                                .font(.system(size: 20))
+                                .font(.system(size: Theme.FontSize.metricSmall))
                             Text("시작하기")
-                                .font(Theme.Fonts.subtitle(18))
+                                .font(Theme.Fonts.subtitle(Theme.FontSize.subtitle))
                         }
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 56)
+                        .frame(height: Theme.Layout.buttonHeightLarge)
                         .background(Theme.Gradients.fireGradient)
                         .cornerRadius(Theme.Radius.xlarge)
                         .shadow(color: Theme.Colors.neonOrange.opacity(0.4), radius: 16, y: 4)
                     }
-                    .padding(.top, 8)
-                    .padding(.bottom, 40)
+                    .padding(.top, Theme.Layout.spacingS)
+                    .padding(.bottom, Theme.Layout.spacingHuge)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.Layout.paddingH)
             }
         }
         .onAppear {
@@ -336,20 +336,20 @@ struct IntervalSetupView: View {
         color: Color,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Theme.Layout.spacingM) {
             HStack {
                 Image(systemName: icon)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: Theme.FontSize.bodySmall, weight: .semibold))
                     .foregroundColor(color)
                 Text(title)
-                    .font(Theme.Fonts.body(15))
+                    .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                     .foregroundColor(Theme.Colors.textSecondary)
                 Spacer()
             }
 
             content()
         }
-        .padding(16)
+        .padding(Theme.Layout.spacingL)
         .glassBackground()
     }
 
@@ -358,14 +358,14 @@ struct IntervalSetupView: View {
     private func infoTag(label: String, value: String, color: Color) -> some View {
         VStack(spacing: 4) {
             Text(label)
-                .font(Theme.Fonts.caption(11))
+                .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                 .foregroundColor(Theme.Colors.textTertiary)
             Text(value)
-                .font(Theme.Fonts.metricSmall(16))
+                .font(Theme.Fonts.metricSmall(Theme.FontSize.body))
                 .foregroundColor(color)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
+        .padding(.vertical, Theme.Layout.scaled(10))
         .glassBackground(cornerRadius: Theme.Radius.medium)
     }
 
@@ -375,22 +375,22 @@ struct IntervalSetupView: View {
         ZStack {
             Theme.Colors.background.ignoresSafeArea()
 
-            VStack(spacing: 24) {
+            VStack(spacing: Theme.Layout.spacingXL) {
                 // Handle
                 RoundedRectangle(cornerRadius: 3)
                     .fill(Color.white.opacity(0.2))
-                    .frame(width: 40, height: 5)
-                    .padding(.top, 12)
+                    .frame(width: Theme.Layout.spacingHuge, height: 5)
+                    .padding(.top, Theme.Layout.spacingM)
 
                 Text("질주 거리")
-                    .font(Theme.Fonts.title(22))
+                    .font(Theme.Fonts.title(Theme.Layout.scaled(22)))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 LazyVGrid(columns: [
                     GridItem(.flexible()),
                     GridItem(.flexible()),
                     GridItem(.flexible())
-                ], spacing: 12) {
+                ], spacing: Theme.Layout.spacingM) {
                     ForEach(IntervalConfig.distanceOptions, id: \.self) { dist in
                         Button {
                             config.sprintDistance = dist
@@ -398,18 +398,18 @@ struct IntervalSetupView: View {
                         } label: {
                             VStack(spacing: 4) {
                                 Text("\(dist)")
-                                    .font(Theme.Fonts.metric(24))
+                                    .font(Theme.Fonts.metric(Theme.FontSize.title))
                                     .foregroundColor(
                                         config.sprintDistance == dist
                                             ? Theme.Colors.neonRed
                                             : Theme.Colors.textPrimary
                                     )
                                 Text("m")
-                                    .font(Theme.Fonts.caption(13))
+                                    .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
                                     .foregroundColor(Theme.Colors.textTertiary)
                             }
                             .frame(maxWidth: .infinity)
-                            .frame(height: 72)
+                            .frame(height: Theme.Layout.goalRingSize)
                             .glassBackground()
                             .overlay(
                                 RoundedRectangle(cornerRadius: Theme.Radius.large)
@@ -423,12 +423,12 @@ struct IntervalSetupView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, Theme.Layout.spacingXL)
 
                 Spacer()
             }
         }
-        .presentationDetents([.height(320)])
+        .presentationDetents([.height(Theme.Layout.scaled(320))])
         .presentationDragIndicator(.hidden)
     }
 
@@ -448,7 +448,7 @@ struct IntervalSetupView: View {
                 showRecoveryPacePicker = false
             }
         )
-        .presentationDetents([.height(360)])
+        .presentationDetents([.height(Theme.Layout.scaled(360))])
         .presentationDragIndicator(.hidden)
     }
 }
@@ -468,15 +468,15 @@ struct PacePickerView: View {
         ZStack {
             Theme.Colors.background.ignoresSafeArea()
 
-            VStack(spacing: 20) {
+            VStack(spacing: Theme.Layout.paddingH) {
                 // Handle
                 RoundedRectangle(cornerRadius: 3)
                     .fill(Color.white.opacity(0.2))
-                    .frame(width: 40, height: 5)
-                    .padding(.top, 12)
+                    .frame(width: Theme.Layout.spacingHuge, height: 5)
+                    .padding(.top, Theme.Layout.spacingM)
 
                 Text(title)
-                    .font(Theme.Fonts.title(22))
+                    .font(Theme.Fonts.title(Theme.Layout.scaled(22)))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 // Picker
@@ -485,36 +485,36 @@ struct PacePickerView: View {
                     Picker("분", selection: $minutes) {
                         ForEach(2...12, id: \.self) { m in
                             Text("\(m)")
-                                .font(Theme.Fonts.metric(28))
+                                .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                                 .foregroundColor(color)
                                 .tag(m)
                         }
                     }
                     .pickerStyle(.wheel)
-                    .frame(width: 100)
+                    .frame(width: Theme.Layout.scaled(100))
 
                     Text("'")
-                        .font(Theme.Fonts.metric(28))
+                        .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                         .foregroundColor(Theme.Colors.textSecondary)
 
                     // Seconds
                     Picker("초", selection: $seconds) {
                         ForEach(0..<60, id: \.self) { s in
                             Text(String(format: "%02d", s))
-                                .font(Theme.Fonts.metric(28))
+                                .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                                 .foregroundColor(color)
                                 .tag(s)
                         }
                     }
                     .pickerStyle(.wheel)
-                    .frame(width: 100)
+                    .frame(width: Theme.Layout.scaled(100))
 
                     Text("\"")
-                        .font(Theme.Fonts.metric(28))
+                        .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                         .foregroundColor(Theme.Colors.textSecondary)
 
                     Text("/km")
-                        .font(Theme.Fonts.caption(14))
+                        .font(Theme.Fonts.caption(Theme.FontSize.captionLarge))
                         .foregroundColor(Theme.Colors.textTertiary)
                         .padding(.leading, 4)
                 }
@@ -524,15 +524,15 @@ struct PacePickerView: View {
                     onDone()
                 } label: {
                     Text("확인")
-                        .font(Theme.Fonts.subtitle(17))
+                        .font(Theme.Fonts.subtitle(Theme.Layout.scaled(17)))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 50)
+                        .frame(height: Theme.Layout.buttonHeight)
                         .background(color.opacity(0.8))
                         .cornerRadius(Theme.Radius.xlarge)
                 }
-                .padding(.horizontal, 32)
-                .padding(.bottom, 20)
+                .padding(.horizontal, Theme.Layout.paddingHLarge)
+                .padding(.bottom, Theme.Layout.paddingH)
             }
         }
         .onAppear {

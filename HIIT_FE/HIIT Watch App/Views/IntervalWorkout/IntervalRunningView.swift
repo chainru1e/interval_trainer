@@ -243,16 +243,16 @@ struct IntervalRunningView: View {
             let h = geo.size.height
 
             // 레이아웃 비율
-            let buttonAreaH: CGFloat = 55
-            let hrSectionH: CGFloat = 28
-            let bannerH: CGFloat = (intervalManager.isPaceAlert || showLapBanner) ? 50 : 0
-            let topSectionH: CGFloat = 50
+            let buttonAreaH: CGFloat = WatchTheme.Layout.buttonAreaHeight
+            let hrSectionH: CGFloat = WatchTheme.Layout.hrSectionHeight
+            let bannerH: CGFloat = (intervalManager.isPaceAlert || showLapBanner) ? WatchTheme.Layout.bannerHeight : 0
+            let topSectionH: CGFloat = WatchTheme.Layout.topSectionHeight
             let availableH = h - buttonAreaH - hrSectionH - bannerH - topSectionH
             let gridCellH = availableH / 2
 
-            let bigFontSize = min(w * 0.16, 28.0)
-            let fontSize = min(w * 0.12, 22.0)
-            let labelSize = min(w * 0.05, 9.0)
+            let bigFontSize = WatchTheme.FontScale.big(w)
+            let fontSize = WatchTheme.FontScale.medium(w)
+            let labelSize = WatchTheme.FontScale.label(w)
 
             ZStack {
                 WatchTheme.Colors.background.ignoresSafeArea()
@@ -272,7 +272,7 @@ struct IntervalRunningView: View {
                         .foregroundColor(.black)
                         .padding(.horizontal, 12)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 50)
+                        .frame(height: WatchTheme.Layout.bannerHeight)
                         .background(WatchTheme.Colors.neonYellow)
                     }
                     // 랩 배너
@@ -282,7 +282,7 @@ struct IntervalRunningView: View {
                             onClose: closeLapBanner,
                             accentColor: intervalManager.currentPhase == .sprint ? WatchTheme.Colors.neonRed : WatchTheme.Colors.neonCyan
                         )
-                        .frame(height: 50)
+                        .frame(height: WatchTheme.Layout.bannerHeight)
                     }
 
                     // 상단: 현재 랩 거리 (크게) + 타이머 (작게)
@@ -409,7 +409,7 @@ struct IntervalRunningView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(WatchTheme.Colors.neonOrange)
-                    .frame(width: 44, height: 44)
+                    .frame(width: WatchTheme.Layout.controlButton, height: WatchTheme.Layout.controlButton)
 
                     Button {
                         intervalManager.pauseWorkout()
@@ -420,7 +420,7 @@ struct IntervalRunningView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(WatchTheme.Colors.neonYellow)
-                    .frame(width: 44, height: 44)
+                    .frame(width: WatchTheme.Layout.controlButton, height: WatchTheme.Layout.controlButton)
                 }
             } else {
                 HStack(spacing: 16) {
@@ -434,7 +434,7 @@ struct IntervalRunningView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(WatchTheme.Colors.neonRed)
-                    .frame(width: 44, height: 44)
+                    .frame(width: WatchTheme.Layout.controlButton, height: WatchTheme.Layout.controlButton)
 
                     ResumeButtonView(
                         onTap: {
@@ -465,7 +465,7 @@ struct ResumeButtonView: View {
         Image(systemName: "play.fill")
             .font(.system(size: 16))
             .foregroundColor(.white)
-            .frame(width: 44, height: 44)
+            .frame(width: WatchTheme.Layout.controlButton, height: WatchTheme.Layout.controlButton)
             .background(isPressed ? WatchTheme.Colors.neonGreen.opacity(0.7) : WatchTheme.Colors.neonGreen)
             .clipShape(Circle())
             .scaleEffect(isPressed ? 0.95 : 1.0)
@@ -526,7 +526,7 @@ struct LapConfirmView: View {
                             .foregroundColor(WatchTheme.Colors.textSecondary)
                         Spacer()
                         Text(String(format: "%.0fm", lap.distance))
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .font(WatchTheme.Fonts.subtitle(18))
                             .foregroundColor(WatchTheme.Colors.textPrimary)
                     }
 
@@ -537,7 +537,7 @@ struct LapConfirmView: View {
                             .foregroundColor(WatchTheme.Colors.textSecondary)
                         Spacer()
                         Text(lap.duration.toTimeString(includeHours: false))
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .font(WatchTheme.Fonts.subtitle(18))
                             .foregroundColor(WatchTheme.Colors.textPrimary)
                     }
 
@@ -548,7 +548,7 @@ struct LapConfirmView: View {
                             .foregroundColor(WatchTheme.Colors.textSecondary)
                         Spacer()
                         Text(lap.averagePace.toPaceString())
-                            .font(.system(size: 18, weight: .bold, design: .rounded))
+                            .font(WatchTheme.Fonts.subtitle(18))
                             .foregroundColor(phaseColor)
                     }
                 }

@@ -35,3 +35,6 @@ logs/
 *.env.local
 application-local.yml
 application-prod.yml
+
+# === Claude Code ===
+MEMORY.md

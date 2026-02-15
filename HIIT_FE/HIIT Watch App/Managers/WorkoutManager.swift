@@ -54,7 +54,7 @@ class WorkoutManager: NSObject, ObservableObject {
     private var autoLapBannerTimer: Timer?
     
     // MARK: - Workout Type
-    private var currentWorkoutType: WorkoutType = .basic
+    private var currentWorkoutType: WorkoutType = .intervalTrack
     
     // MARK: - Pace Calculation
     private var recentLocations: [CLLocation] = []

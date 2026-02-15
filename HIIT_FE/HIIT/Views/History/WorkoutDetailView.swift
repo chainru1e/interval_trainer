@@ -8,7 +8,7 @@ struct WorkoutDetailView: View {
             Theme.Gradients.backgroundGradient.ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 20) {
+                VStack(spacing: Theme.Layout.paddingH) {
                     // Header
                     headerSection
 
@@ -30,14 +30,14 @@ struct WorkoutDetailView: View {
     }
 
     private var headerSection: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Theme.Layout.spacingM) {
             ZStack {
                 Circle()
                     .fill(accentColor.opacity(0.15))
-                    .frame(width: 80, height: 80)
+                    .frame(width: Theme.Layout.iconCircleLarge, height: Theme.Layout.iconCircleLarge)
 
                 Image(systemName: workout.workoutIcon)
-                    .font(.system(size: 36))
+                    .font(.system(size: Theme.FontSize.metricLarge))
                     .foregroundColor(accentColor)
             }
 
@@ -46,7 +46,7 @@ struct WorkoutDetailView: View {
                 .foregroundColor(Theme.Colors.textPrimary)
 
             Text(formattedStartDate)
-                .font(Theme.Fonts.caption(13))
+                .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
                 .foregroundColor(Theme.Colors.textSecondary)
 
             if workout.isFromWatch {
@@ -54,7 +54,7 @@ struct WorkoutDetailView: View {
                     Image(systemName: "applewatch")
                     Text("Apple Watch에서 기록됨")
                 }
-                .font(Theme.Fonts.caption(12))
+                .font(Theme.Fonts.caption(Theme.FontSize.caption))
                 .foregroundColor(Theme.Colors.textTertiary)
             }
 
@@ -63,7 +63,7 @@ struct WorkoutDetailView: View {
                     Image(systemName: "arrow.triangle.2.circlepath")
                     Text("동기화 대기 중")
                 }
-                .font(Theme.Fonts.caption(12))
+                .font(Theme.Fonts.caption(Theme.FontSize.caption))
                 .foregroundColor(Theme.Colors.neonOrange)
             }
         }
@@ -75,7 +75,7 @@ struct WorkoutDetailView: View {
             GridItem(.flexible()),
             GridItem(.flexible()),
             GridItem(.flexible())
-        ], spacing: 12) {
+        ], spacing: Theme.Layout.spacingM) {
             detailMetric(label: "거리", value: workout.formattedDistance, color: Theme.Colors.neonCyan)
             detailMetric(label: "시간", value: workout.formattedDuration, color: Theme.Colors.neonGreen)
             detailMetric(label: "페이스", value: workout.formattedPace, color: Theme.Colors.neonOrange)
@@ -92,22 +92,22 @@ struct WorkoutDetailView: View {
     private func detailMetric(label: String, value: String, color: Color) -> some View {
         VStack(spacing: 6) {
             Text(label)
-                .font(Theme.Fonts.caption(11))
+                .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                 .foregroundColor(Theme.Colors.textSecondary)
 
             Text(value)
-                .font(Theme.Fonts.metricSmall(18))
+                .font(Theme.Fonts.metricSmall(Theme.FontSize.subtitle))
                 .foregroundColor(Theme.Colors.textPrimary)
                 .shadow(color: color.opacity(0.3), radius: 6)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
+        .padding(.vertical, Theme.Layout.scaled(14))
         .glassBackground()
         .neonBorder(color, cornerRadius: Theme.Radius.medium)
     }
 
     private func lapsSection(_ laps: [LapRecord]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
             Text("랩 기록")
                 .font(Theme.Fonts.subtitle())
                 .foregroundColor(Theme.Colors.textPrimary)
@@ -115,26 +115,26 @@ struct WorkoutDetailView: View {
             ForEach(laps) { lap in
                 HStack {
                     Text("Lap \(lap.number)")
-                        .font(Theme.Fonts.body(14))
+                        .font(Theme.Fonts.body(Theme.FontSize.captionLarge))
                         .foregroundColor(lapColor(for: lap.lapType))
-                        .frame(width: 60, alignment: .leading)
+                        .frame(width: Theme.Layout.scaled(60), alignment: .leading)
 
                     Text(lap.formattedDistance)
-                        .font(Theme.Fonts.caption(13))
+                        .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
                         .foregroundColor(Theme.Colors.textSecondary)
 
                     Spacer()
 
                     Text(lap.formattedPace)
-                        .font(Theme.Fonts.metricSmall(15))
+                        .font(Theme.Fonts.metricSmall(Theme.FontSize.bodySmall))
                         .foregroundColor(Theme.Colors.textPrimary)
 
                     Text("/km")
-                        .font(Theme.Fonts.caption(10))
+                        .font(Theme.Fonts.caption(Theme.Layout.scaled(10)))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
+                .padding(.horizontal, Theme.Layout.scaled(14))
+                .padding(.vertical, Theme.Layout.scaled(10))
                 .glassBackground(cornerRadius: Theme.Radius.small)
             }
         }

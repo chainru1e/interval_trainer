@@ -13,7 +13,7 @@ struct HistoryListView: View {
             Theme.Gradients.backgroundGradient.ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 12) {
+                LazyVStack(spacing: Theme.Layout.spacingM) {
                     ForEach(workouts, id: \.id) { workout in
                         NavigationLink {
                             WorkoutDetailView(workout: workout)
@@ -52,46 +52,46 @@ struct HistoryListView: View {
     }
 
     private func workoutRow(_ workout: WorkoutRecord) -> some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Theme.Layout.scaled(14)) {
             ZStack {
                 Circle()
                     .fill(accentColor(for: workout.workoutType).opacity(0.15))
-                    .frame(width: 48, height: 48)
+                    .frame(width: Theme.Layout.iconCircleSmall, height: Theme.Layout.iconCircleSmall)
 
                 Image(systemName: workout.workoutIcon)
-                    .font(.system(size: 20))
+                    .font(.system(size: Theme.FontSize.metricSmall))
                     .foregroundColor(accentColor(for: workout.workoutType))
             }
 
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: Theme.Layout.spacingXS) {
+                HStack(spacing: Theme.Layout.scaled(6)) {
                     Text(workout.workoutTypeName)
-                        .font(Theme.Fonts.body(15))
+                        .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                         .foregroundColor(Theme.Colors.textPrimary)
 
                     if workout.isFromWatch {
-                        HStack(spacing: 2) {
+                        HStack(spacing: Theme.Layout.scaled(2)) {
                             Image(systemName: "applewatch")
-                                .font(.system(size: 9))
+                                .font(.system(size: Theme.Layout.scaled(9)))
                             Text("Watch")
-                                .font(.system(size: 9))
+                                .font(.system(size: Theme.Layout.scaled(9)))
                         }
                         .foregroundColor(Theme.Colors.textTertiary)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
+                        .padding(.horizontal, Theme.Layout.scaled(6))
+                        .padding(.vertical, Theme.Layout.scaled(2))
                         .background(Theme.Colors.surfaceLight)
                         .cornerRadius(4)
                     }
                 }
 
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.Layout.spacingXS) {
                     Text(workout.formattedDistance + " · " + workout.formattedDuration)
-                        .font(Theme.Fonts.caption(13))
+                        .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
                         .foregroundColor(Theme.Colors.textSecondary)
 
                     if workout.isPending {
                         Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: 9))
+                            .font(.system(size: Theme.Layout.scaled(9)))
                             .foregroundColor(Theme.Colors.neonOrange)
                     }
                 }
@@ -99,35 +99,35 @@ struct HistoryListView: View {
 
             Spacer()
 
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: Theme.Layout.scaled(2)) {
                 Text(workout.formattedPace)
-                    .font(Theme.Fonts.metricSmall(16))
+                    .font(Theme.Fonts.metricSmall(Theme.FontSize.body))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 Text("/km")
-                    .font(Theme.Fonts.caption(10))
+                    .font(Theme.Fonts.caption(Theme.Layout.scaled(10)))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
 
             Image(systemName: "chevron.right")
-                .font(.system(size: 12))
+                .font(.system(size: Theme.FontSize.caption))
                 .foregroundColor(Theme.Colors.textTertiary)
         }
-        .padding(16)
+        .padding(Theme.Layout.spacingL)
         .glassBackground()
     }
 
     private var emptyState: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Theme.Layout.spacingL) {
             Image(systemName: "clock.arrow.circlepath")
-                .font(.system(size: 48))
+                .font(.system(size: Theme.FontSize.hero))
                 .foregroundColor(Theme.Colors.textTertiary)
 
             Text("운동 기록이 없습니다")
                 .font(Theme.Fonts.body())
                 .foregroundColor(Theme.Colors.textSecondary)
         }
-        .padding(.top, 80)
+        .padding(.top, Theme.Layout.iconCircleLarge)
     }
 
     private func accentColor(for type: String) -> Color {

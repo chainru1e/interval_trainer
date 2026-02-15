@@ -12,7 +12,7 @@ struct HomeView: View {
             Theme.Gradients.backgroundGradient.ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: Theme.Layout.spacingXL) {
                     // Header
                     headerSection
 
@@ -40,13 +40,13 @@ struct HomeView: View {
     // MARK: - Header
 
     private var headerSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Layout.spacingXS) {
             Text(greetingText)
-                .font(Theme.Fonts.caption(14))
+                .font(Theme.Fonts.caption(Theme.FontSize.captionLarge))
                 .foregroundColor(Theme.Colors.textSecondary)
 
             Text(authManager.displayNickname)
-                .font(Theme.Fonts.title(28))
+                .font(Theme.Fonts.title(Theme.FontSize.titleLarge))
                 .foregroundColor(Theme.Colors.textPrimary)
         }
         .padding(.horizontal)
@@ -65,16 +65,16 @@ struct HomeView: View {
     // MARK: - Analysis Section
 
     private var analysisSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
             Text("인터벌 분석")
                 .font(Theme.Fonts.subtitle())
                 .foregroundColor(Theme.Colors.textPrimary)
                 .padding(.horizontal)
 
             LazyVGrid(columns: [
-                GridItem(.flexible(), spacing: 12),
-                GridItem(.flexible(), spacing: 12)
-            ], spacing: 12) {
+                GridItem(.flexible(), spacing: Theme.Layout.spacingM),
+                GridItem(.flexible(), spacing: Theme.Layout.spacingM)
+            ], spacing: Theme.Layout.spacingM) {
                 AnalysisCardView(
                     title: "VO2max",
                     value: analysis.vo2max.map { String(format: "%.1f", $0) },
@@ -118,7 +118,7 @@ struct HomeView: View {
     // MARK: - Calendar Section
 
     private var calendarSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
             Text("운동 캘린더")
                 .font(Theme.Fonts.subtitle())
                 .foregroundColor(Theme.Colors.textPrimary)
@@ -132,7 +132,7 @@ struct HomeView: View {
     // MARK: - Recent Intervals
 
     private var recentIntervalsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
             HStack {
                 Text("최근 인터벌")
                     .font(Theme.Fonts.subtitle())
@@ -143,7 +143,7 @@ struct HomeView: View {
                 NavigationLink("전체 보기") {
                     HistoryListView()
                 }
-                .font(Theme.Fonts.caption(14))
+                .font(Theme.Fonts.caption(Theme.FontSize.captionLarge))
                 .foregroundColor(Theme.Colors.neonOrange)
             }
             .padding(.horizontal)
@@ -160,9 +160,9 @@ struct HomeView: View {
     }
 
     private var emptyWorkoutCard: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Theme.Layout.spacingM) {
             Image(systemName: "figure.run")
-                .font(.system(size: 40))
+                .font(.system(size: Theme.Layout.scaled(40)))
                 .foregroundColor(Theme.Colors.textTertiary)
 
             Text("아직 인터벌 기록이 없어요")
@@ -174,57 +174,57 @@ struct HomeView: View {
                 .foregroundColor(Theme.Colors.textTertiary)
         }
         .frame(maxWidth: .infinity)
-        .padding(32)
+        .padding(Theme.Layout.spacingXXL)
         .glassBackground()
         .padding(.horizontal)
     }
 
     private func workoutCard(_ workout: WorkoutRecord) -> some View {
-        HStack(spacing: 14) {
+        HStack(spacing: Theme.Layout.scaled(14)) {
             // Icon
             ZStack {
                 Circle()
                     .fill(Theme.Colors.neonOrange.opacity(0.15))
-                    .frame(width: 44, height: 44)
+                    .frame(width: Theme.Layout.avatarMedium, height: Theme.Layout.avatarMedium)
 
                 Image(systemName: workout.workoutIcon)
-                    .font(.system(size: 18))
+                    .font(.system(size: Theme.FontSize.subtitle))
                     .foregroundColor(Theme.Colors.neonOrange)
             }
 
             // Info
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Layout.spacingXS) {
                 HStack {
                     Text("인터벌 러닝")
-                        .font(Theme.Fonts.body(15))
+                        .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                         .foregroundColor(Theme.Colors.textPrimary)
 
                     if workout.isFromWatch {
                         Image(systemName: "applewatch")
-                            .font(.system(size: 10))
+                            .font(.system(size: Theme.Layout.scaled(10)))
                             .foregroundColor(Theme.Colors.textTertiary)
                     }
                 }
 
                 Text(workout.formattedDistance + " · " + workout.formattedDuration)
-                    .font(Theme.Fonts.caption(13))
+                    .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
                     .foregroundColor(Theme.Colors.textSecondary)
             }
 
             Spacer()
 
             // Pace
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: Theme.Layout.scaled(2)) {
                 Text(workout.formattedPace)
-                    .font(Theme.Fonts.metricSmall(16))
+                    .font(Theme.Fonts.metricSmall(Theme.FontSize.body))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 Text("/km")
-                    .font(Theme.Fonts.caption(10))
+                    .font(Theme.Fonts.caption(Theme.Layout.scaled(10)))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
         }
-        .padding(16)
+        .padding(Theme.Layout.spacingL)
         .glassBackground()
     }
 

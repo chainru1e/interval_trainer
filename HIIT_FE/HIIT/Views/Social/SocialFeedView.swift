@@ -31,7 +31,7 @@ struct SocialFeedView: View {
                         showFollowList = true
                     } label: {
                         Image(systemName: "person.2")
-                            .font(.system(size: 16))
+                            .font(.system(size: Theme.FontSize.body))
                             .foregroundColor(Theme.Colors.neonCyan)
                     }
                 }
@@ -51,7 +51,7 @@ struct SocialFeedView: View {
 
     private var feedContent: some View {
         ScrollView(showsIndicators: false) {
-            LazyVStack(spacing: 12) {
+            LazyVStack(spacing: Theme.Layout.spacingM) {
                 ForEach(feedItems) { item in
                     feedCard(item)
                         .onAppear {
@@ -78,39 +78,39 @@ struct SocialFeedView: View {
     // MARK: - Feed Card
 
     private func feedCard(_ item: SocialFeedItem) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
             // User Info
-            HStack(spacing: 10) {
+            HStack(spacing: Theme.Layout.scaled(10)) {
                 // Avatar
                 ZStack {
                     Circle()
                         .fill(Theme.Gradients.iceGradient)
-                        .frame(width: 36, height: 36)
+                        .frame(width: Theme.Layout.avatarSmall, height: Theme.Layout.avatarSmall)
 
                     Text(String(item.user.nickname.prefix(1)))
-                        .font(Theme.Fonts.body(14))
+                        .font(Theme.Fonts.body(Theme.FontSize.captionLarge))
                         .foregroundColor(.white)
                 }
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Theme.Layout.scaled(2)) {
                     Text(item.user.nickname)
-                        .font(Theme.Fonts.body(15))
+                        .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                         .foregroundColor(Theme.Colors.textPrimary)
 
                     Text(item.workoutTypeName)
-                        .font(Theme.Fonts.caption(12))
+                        .font(Theme.Fonts.caption(Theme.FontSize.caption))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
 
                 Spacer()
 
                 Text(formatRelativeDate(item.startTime))
-                    .font(Theme.Fonts.caption(11))
+                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
 
             // Workout Metrics
-            HStack(spacing: 16) {
+            HStack(spacing: Theme.Layout.spacingL) {
                 metricItem(icon: "map", value: item.formattedDistance, label: "거리", color: Theme.Colors.neonCyan)
                 metricItem(icon: "clock", value: item.formattedDuration, label: "시간", color: Theme.Colors.neonGreen)
                 metricItem(icon: "speedometer", value: item.formattedPace, label: "페이스", color: Theme.Colors.neonOrange)
@@ -120,22 +120,22 @@ struct SocialFeedView: View {
                 }
             }
         }
-        .padding(16)
+        .padding(Theme.Layout.spacingL)
         .glassBackground()
     }
 
     private func metricItem(icon: String, value: String, label: String, color: Color) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: Theme.Layout.spacingXS) {
             Image(systemName: icon)
-                .font(.system(size: 12))
+                .font(.system(size: Theme.FontSize.caption))
                 .foregroundColor(color)
 
             Text(value)
-                .font(Theme.Fonts.metricSmall(14))
+                .font(Theme.Fonts.metricSmall(Theme.FontSize.captionLarge))
                 .foregroundColor(Theme.Colors.textPrimary)
 
             Text(label)
-                .font(Theme.Fonts.caption(10))
+                .font(Theme.Fonts.caption(Theme.Layout.scaled(10)))
                 .foregroundColor(Theme.Colors.textTertiary)
         }
         .frame(maxWidth: .infinity)
@@ -144,37 +144,37 @@ struct SocialFeedView: View {
     // MARK: - Empty State
 
     private var emptyFeedView: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Theme.Layout.spacingL) {
             Spacer()
 
             Image(systemName: "person.2.fill")
-                .font(.system(size: 48))
+                .font(.system(size: Theme.FontSize.hero))
                 .foregroundColor(Theme.Colors.textTertiary)
 
             Text("아직 피드가 비어있어요")
-                .font(Theme.Fonts.title(20))
+                .font(Theme.Fonts.title(Theme.FontSize.metricSmall))
                 .foregroundColor(Theme.Colors.textPrimary)
 
             Text("친구를 팔로우하고 서로의\n운동 기록을 공유해보세요")
-                .font(Theme.Fonts.body(15))
+                .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                 .foregroundColor(Theme.Colors.textSecondary)
                 .multilineTextAlignment(.center)
 
             Button {
                 showFollowList = true
             } label: {
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.Layout.spacingS) {
                     Image(systemName: "person.badge.plus")
                     Text("친구 찾기")
                 }
-                .font(Theme.Fonts.subtitle(16))
+                .font(Theme.Fonts.subtitle(Theme.FontSize.body))
                 .foregroundColor(Theme.Colors.neonCyan)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 12)
+                .padding(.horizontal, Theme.Layout.spacingXL)
+                .padding(.vertical, Theme.Layout.spacingM)
                 .glassBackground()
                 .neonBorder(Theme.Colors.neonCyan)
             }
-            .padding(.top, 8)
+            .padding(.top, Theme.Layout.spacingS)
 
             Spacer()
         }
@@ -184,12 +184,12 @@ struct SocialFeedView: View {
     // MARK: - Offline Placeholder
 
     private var offlinePlaceholder: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: Theme.Layout.spacingXL) {
             Spacer()
 
-            VStack(spacing: 16) {
+            VStack(spacing: Theme.Layout.spacingL) {
                 Image(systemName: "person.2.fill")
-                    .font(.system(size: 48))
+                    .font(.system(size: Theme.FontSize.hero))
                     .foregroundColor(Theme.Colors.textTertiary)
 
                 Text("소셜 피드")
@@ -199,21 +199,21 @@ struct SocialFeedView: View {
                 Text(authManager.isGuest
                      ? "로그인하면 친구의\n운동 기록을 볼 수 있어요"
                      : "서버에 연결되면 친구의\n운동 기록이 여기에 표시됩니다")
-                    .font(Theme.Fonts.body(15))
+                    .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                     .foregroundColor(Theme.Colors.textSecondary)
                     .multilineTextAlignment(.center)
 
                 // Status badge
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.Layout.scaled(6)) {
                     Circle()
                         .fill(authManager.isGuest ? Theme.Colors.neonPurple : Theme.Colors.neonOrange)
-                        .frame(width: 8, height: 8)
+                        .frame(width: Theme.Layout.spacingS, height: Theme.Layout.spacingS)
                     Text(authManager.isGuest ? "게스트 모드" : "오프라인 모드")
-                        .font(Theme.Fonts.caption(12))
+                        .font(Theme.Fonts.caption(Theme.FontSize.caption))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .padding(.horizontal, Theme.Layout.spacingM)
+                .padding(.vertical, Theme.Layout.scaled(6))
                 .background(
                     Capsule()
                         .fill(Theme.Colors.surfaceLight)

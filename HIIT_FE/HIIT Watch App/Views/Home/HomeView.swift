@@ -53,20 +53,6 @@ struct HomeView: View {
                             }
                             .buttonStyle(.plain)
 
-                            // 러닝 버튼
-                            NavigationLink(destination: WorkoutCategoryView(category: .running)) {
-                                HomeCategoryRow(
-                                    title: "러닝",
-                                    icon: "figure.run",
-                                    color: WatchTheme.Colors.neonCyan,
-                                    iconSize: iconSize,
-                                    fontSize: btnFontSize,
-                                    height: buttonH,
-                                    highlighted: false
-                                )
-                            }
-                            .buttonStyle(.plain)
-
                             // 구분선
                             Divider()
                                 .background(WatchTheme.Colors.surfaceLight)

@@ -7,24 +7,24 @@ struct MetricTile: View {
     let color: Color
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Layout.scaled(10)) {
+            HStack(spacing: Theme.Layout.scaled(6)) {
                 Image(systemName: icon)
-                    .font(.system(size: 14))
+                    .font(.system(size: Theme.FontSize.captionLarge))
                     .foregroundColor(color)
 
                 Text(title)
-                    .font(Theme.Fonts.caption(12))
+                    .font(Theme.Fonts.caption(Theme.FontSize.caption))
                     .foregroundColor(Theme.Colors.textSecondary)
             }
 
             Text(value)
-                .font(Theme.Fonts.metric(24))
+                .font(Theme.Fonts.metric(Theme.FontSize.title))
                 .foregroundColor(Theme.Colors.textPrimary)
                 .shadow(color: color.opacity(0.4), radius: 8)
         }
-        .padding(16)
-        .frame(width: 150, alignment: .leading)
+        .padding(Theme.Layout.spacingL)
+        .frame(width: Theme.Layout.metricTileWidth, alignment: .leading)
         .glassBackground()
         .neonBorder(color, cornerRadius: Theme.Radius.large)
     }

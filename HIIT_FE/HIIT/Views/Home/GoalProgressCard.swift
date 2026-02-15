@@ -5,12 +5,12 @@ struct GoalProgressCard: View {
     @State private var animateProgress = false
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: Theme.Layout.scaled(14)) {
             // Ring
             ZStack {
                 Circle()
                     .stroke(Theme.Colors.surfaceLight, lineWidth: 8)
-                    .frame(width: 72, height: 72)
+                    .frame(width: Theme.Layout.goalRingSize, height: Theme.Layout.goalRingSize)
 
                 Circle()
                     .trim(from: 0, to: animateProgress ? goal.progress : 0)
@@ -18,16 +18,16 @@ struct GoalProgressCard: View {
                         accentGradient,
                         style: StrokeStyle(lineWidth: 8, lineCap: .round)
                     )
-                    .frame(width: 72, height: 72)
+                    .frame(width: Theme.Layout.goalRingSize, height: Theme.Layout.goalRingSize)
                     .rotationEffect(.degrees(-90))
 
                 VStack(spacing: 0) {
                     Text("\(goal.progressPercent)")
-                        .font(Theme.Fonts.metricSmall(18))
+                        .font(Theme.Fonts.metricSmall(Theme.FontSize.subtitle))
                         .foregroundColor(Theme.Colors.textPrimary)
 
                     Text("%")
-                        .font(Theme.Fonts.caption(10))
+                        .font(Theme.Fonts.caption(Theme.Layout.scaled(10)))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
             }
@@ -35,20 +35,20 @@ struct GoalProgressCard: View {
             // Info
             VStack(spacing: 4) {
                 Text(goal.goalTypeName)
-                    .font(Theme.Fonts.body(14))
+                    .font(Theme.Fonts.body(Theme.FontSize.captionLarge))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 Text("\(goal.formattedCurrent) / \(goal.formattedTarget)")
-                    .font(Theme.Fonts.caption(11))
+                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                     .foregroundColor(Theme.Colors.textSecondary)
 
                 Text(goal.isCompleted ? "완료" : "진행중")
-                    .font(Theme.Fonts.caption(10))
+                    .font(Theme.Fonts.caption(Theme.Layout.scaled(10)))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
         }
-        .padding(16)
-        .frame(width: 140)
+        .padding(Theme.Layout.spacingL)
+        .frame(width: Theme.Layout.goalCardWidth)
         .glassBackground()
         .neonBorder(accentColor, cornerRadius: Theme.Radius.large)
         .onAppear {

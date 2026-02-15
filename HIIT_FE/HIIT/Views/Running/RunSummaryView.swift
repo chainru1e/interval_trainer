@@ -41,27 +41,27 @@ struct RunSummaryView: View {
             Theme.Gradients.backgroundGradient.ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 24) {
+                VStack(spacing: Theme.Layout.spacingXL) {
                     // Header
-                    VStack(spacing: 8) {
+                    VStack(spacing: Theme.Layout.spacingS) {
                         Image(systemName: isIntervalWorkout ? "flame.fill" : "checkmark.circle.fill")
-                            .font(.system(size: 56))
+                            .font(.system(size: Theme.FontSize.heroLarge))
                             .foregroundStyle(isIntervalWorkout ? Theme.Gradients.fireGradient : Theme.Gradients.cyanGlow)
                             .scaleEffect(animateIn ? 1 : 0.5)
                             .opacity(animateIn ? 1 : 0)
 
                         Text(isIntervalWorkout ? "인터벌 완료!" : "러닝 완료!")
-                            .font(Theme.Fonts.title(28))
+                            .font(Theme.Fonts.title(Theme.FontSize.titleLarge))
                             .foregroundColor(Theme.Colors.textPrimary)
                     }
-                    .padding(.top, 40)
+                    .padding(.top, Theme.Layout.spacingHuge)
 
                     // Metrics
                     LazyVGrid(columns: [
                         GridItem(.flexible()),
                         GridItem(.flexible()),
                         GridItem(.flexible())
-                    ], spacing: 16) {
+                    ], spacing: Theme.Layout.spacingL) {
                         summaryMetric(label: "거리", value: String(format: "%.2f", distance / 1000), unit: "km")
                         summaryMetric(label: "시간", value: formatDuration(duration), unit: "")
                         summaryMetric(label: "페이스", value: formatPace(pace), unit: "/km")
@@ -70,7 +70,7 @@ struct RunSummaryView: View {
 
                     // Extra metrics row
                     if heartRate > 0 || calories > 0 {
-                        HStack(spacing: 12) {
+                        HStack(spacing: Theme.Layout.spacingM) {
                             if heartRate > 0 {
                                 summaryMetric(label: "심박수", value: "\(heartRate)", unit: "bpm")
                             }
@@ -84,11 +84,11 @@ struct RunSummaryView: View {
                     // Map placeholder
                     RoundedRectangle(cornerRadius: Theme.Radius.large)
                         .fill(Theme.Colors.cardBackground)
-                        .frame(height: 200)
+                        .frame(height: Theme.Layout.mapHeight)
                         .overlay(
-                            VStack(spacing: 8) {
+                            VStack(spacing: Theme.Layout.spacingS) {
                                 Image(systemName: "map")
-                                    .font(.system(size: 32))
+                                    .font(.system(size: Theme.FontSize.metric))
                                     .foregroundColor(Theme.Colors.textTertiary)
                                 Text("경로 지도")
                                     .font(Theme.Fonts.caption())
@@ -104,17 +104,17 @@ struct RunSummaryView: View {
 
                     // Save status
                     if let message = saveMessage {
-                        HStack(spacing: 6) {
+                        HStack(spacing: Theme.Layout.scaled(6)) {
                             Image(systemName: isSaved ? "checkmark.circle.fill" : "info.circle")
                                 .foregroundColor(isSaved ? Theme.Colors.neonGreen : Theme.Colors.neonOrange)
                             Text(message)
-                                .font(Theme.Fonts.caption(14))
+                                .font(Theme.Fonts.caption(Theme.FontSize.captionLarge))
                                 .foregroundColor(isSaved ? Theme.Colors.neonGreen : Theme.Colors.neonOrange)
                         }
                     }
 
                     // Buttons
-                    VStack(spacing: 12) {
+                    VStack(spacing: Theme.Layout.spacingM) {
                         Button {
                             saveWorkout()
                         } label: {
@@ -127,10 +127,10 @@ struct RunSummaryView: View {
                                     Text(isSaved ? "저장 완료" : "저장하기")
                                 }
                             }
-                            .font(Theme.Fonts.subtitle(16))
+                            .font(Theme.Fonts.subtitle(Theme.FontSize.body))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 52)
+                            .frame(height: Theme.Layout.buttonHeight)
                             .background {
                                 if isSaved {
                                     Theme.Colors.neonGreen.opacity(0.6)
@@ -146,12 +146,12 @@ struct RunSummaryView: View {
                             onDismiss()
                         } label: {
                             Text(isSaved ? "닫기" : "삭제하고 나가기")
-                                .font(Theme.Fonts.body(15))
+                                .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                                 .foregroundColor(Theme.Colors.textSecondary)
                         }
                     }
-                    .padding(.horizontal, 32)
-                    .padding(.bottom, 40)
+                    .padding(.horizontal, Theme.Layout.paddingHLarge)
+                    .padding(.bottom, Theme.Layout.spacingHuge)
                 }
             }
         }
@@ -163,23 +163,23 @@ struct RunSummaryView: View {
     }
 
     private func summaryMetric(label: String, value: String, unit: String) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Theme.Layout.scaled(6)) {
             Text(label)
-                .font(Theme.Fonts.caption(12))
+                .font(Theme.Fonts.caption(Theme.FontSize.caption))
                 .foregroundColor(Theme.Colors.textSecondary)
 
             Text(value)
-                .font(Theme.Fonts.metric(28))
+                .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                 .foregroundColor(Theme.Colors.textPrimary)
 
             if !unit.isEmpty {
                 Text(unit)
-                    .font(Theme.Fonts.caption(11))
+                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 16)
+        .padding(.vertical, Theme.Layout.spacingL)
         .glassBackground()
     }
 
@@ -225,63 +225,63 @@ struct RunSummaryView: View {
     // MARK: - Interval Detail Section
 
     private var intervalDetailSection: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Theme.Layout.spacingL) {
             // Section Header
             HStack {
                 Image(systemName: "flame.fill")
                     .foregroundColor(Theme.Colors.neonOrange)
                 Text("인터벌 상세")
-                    .font(Theme.Fonts.subtitle(18))
+                    .font(Theme.Fonts.subtitle(Theme.FontSize.subtitle))
                     .foregroundColor(Theme.Colors.textPrimary)
                 Spacer()
                 Text("\(sprintLaps.count)세트")
-                    .font(Theme.Fonts.caption(14))
+                    .font(Theme.Fonts.caption(Theme.FontSize.captionLarge))
                     .foregroundColor(Theme.Colors.textSecondary)
             }
 
             // Average Pace Summary
-            HStack(spacing: 12) {
+            HStack(spacing: Theme.Layout.spacingM) {
                 // Sprint avg
-                VStack(spacing: 6) {
-                    HStack(spacing: 4) {
+                VStack(spacing: Theme.Layout.scaled(6)) {
+                    HStack(spacing: Theme.Layout.spacingXS) {
                         Circle()
                             .fill(Theme.Colors.neonRed)
-                            .frame(width: 8, height: 8)
+                            .frame(width: Theme.Layout.spacingS, height: Theme.Layout.spacingS)
                         Text("평균 질주")
-                            .font(Theme.Fonts.caption(12))
+                            .font(Theme.Fonts.caption(Theme.FontSize.caption))
                             .foregroundColor(Theme.Colors.textSecondary)
                     }
                     Text(formatPace(avgSprintPace))
-                        .font(Theme.Fonts.metric(24))
+                        .font(Theme.Fonts.metric(Theme.FontSize.title))
                         .foregroundColor(Theme.Colors.neonRed)
                     Text("/km")
-                        .font(Theme.Fonts.caption(11))
+                        .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
+                .padding(.vertical, Theme.Layout.scaled(14))
                 .glassBackground()
                 .neonBorder(Theme.Colors.neonRed)
 
                 // Recovery avg
-                VStack(spacing: 6) {
-                    HStack(spacing: 4) {
+                VStack(spacing: Theme.Layout.scaled(6)) {
+                    HStack(spacing: Theme.Layout.spacingXS) {
                         Circle()
                             .fill(Theme.Colors.neonCyan)
-                            .frame(width: 8, height: 8)
+                            .frame(width: Theme.Layout.spacingS, height: Theme.Layout.spacingS)
                         Text("평균 회복")
-                            .font(Theme.Fonts.caption(12))
+                            .font(Theme.Fonts.caption(Theme.FontSize.caption))
                             .foregroundColor(Theme.Colors.textSecondary)
                     }
                     Text(formatPace(avgRecoveryPace))
-                        .font(Theme.Fonts.metric(24))
+                        .font(Theme.Fonts.metric(Theme.FontSize.title))
                         .foregroundColor(Theme.Colors.neonCyan)
                     Text("/km")
-                        .font(Theme.Fonts.caption(11))
+                        .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
+                .padding(.vertical, Theme.Layout.scaled(14))
                 .glassBackground()
                 .neonBorder(Theme.Colors.neonCyan)
             }
@@ -300,30 +300,30 @@ struct RunSummaryView: View {
         let phaseLabel = isSprint ? "질주" : "회복"
         let phaseEmoji = isSprint ? "🔥" : "❄️"
 
-        return HStack(spacing: 12) {
+        return HStack(spacing: Theme.Layout.spacingM) {
             // Phase indicator
-            VStack(spacing: 2) {
+            VStack(spacing: Theme.Layout.scaled(2)) {
                 Text(phaseEmoji)
-                    .font(.system(size: 14))
+                    .font(.system(size: Theme.FontSize.captionLarge))
                 Text("#\(lap.number)")
-                    .font(Theme.Fonts.caption(11))
+                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                     .foregroundColor(color)
             }
-            .frame(width: 36)
+            .frame(width: Theme.Layout.avatarSmall)
 
             // Details
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Layout.spacingXS) {
                 Text(phaseLabel)
-                    .font(Theme.Fonts.body(14))
+                    .font(Theme.Fonts.body(Theme.FontSize.captionLarge))
                     .foregroundColor(color)
 
-                HStack(spacing: 16) {
+                HStack(spacing: Theme.Layout.spacingL) {
                     Label(String(format: "%.0fm", lap.distance), systemImage: "ruler")
-                        .font(Theme.Fonts.caption(12))
+                        .font(Theme.Fonts.caption(Theme.FontSize.caption))
                         .foregroundColor(Theme.Colors.textSecondary)
 
                     Label(formatLapDuration(lap.duration), systemImage: "clock")
-                        .font(Theme.Fonts.caption(12))
+                        .font(Theme.Fonts.caption(Theme.FontSize.caption))
                         .foregroundColor(Theme.Colors.textSecondary)
                 }
             }
@@ -331,16 +331,16 @@ struct RunSummaryView: View {
             Spacer()
 
             // Pace
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: Theme.Layout.scaled(2)) {
                 Text(formatPace(lap.averagePace))
-                    .font(Theme.Fonts.metricSmall(18))
+                    .font(Theme.Fonts.metricSmall(Theme.FontSize.subtitle))
                     .foregroundColor(Theme.Colors.textPrimary)
                 Text("/km")
-                    .font(Theme.Fonts.caption(10))
+                    .font(Theme.Fonts.caption(Theme.Layout.scaled(10)))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
         }
-        .padding(12)
+        .padding(Theme.Layout.spacingM)
         .glassBackground()
         .neonBorder(color)
     }

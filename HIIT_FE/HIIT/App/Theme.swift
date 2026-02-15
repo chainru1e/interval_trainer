@@ -1,7 +1,109 @@
 import SwiftUI
+import UIKit
 
 // MARK: - HIIT Design System
 enum Theme {
+
+    // MARK: - Layout (Adaptive Sizing)
+    enum Layout {
+        private static let referenceWidth: CGFloat = 390.0
+        nonisolated(unsafe) private static var _screenWidth: CGFloat = 0
+        static var screenWidth: CGFloat {
+            if _screenWidth > 0 { return _screenWidth }
+            if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+               let window = scene.windows.first {
+                _screenWidth = window.bounds.width
+            }
+            if _screenWidth == 0 {
+                _screenWidth = UIScreen.main.bounds.width
+            }
+            if _screenWidth == 0 {
+                _screenWidth = 390 // safe fallback
+            }
+            return _screenWidth
+        }
+        static var scale: CGFloat { screenWidth / referenceWidth }
+
+        // Height-based scaling (for vertical overflow on short devices like iPhone SE)
+        private static let referenceHeight: CGFloat = 844.0
+        nonisolated(unsafe) private static var _screenHeight: CGFloat = 0
+        static var screenHeight: CGFloat {
+            if _screenHeight > 0 { return _screenHeight }
+            if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+               let window = scene.windows.first {
+                _screenHeight = window.bounds.height
+            }
+            if _screenHeight == 0 {
+                _screenHeight = UIScreen.main.bounds.height
+            }
+            if _screenHeight == 0 {
+                _screenHeight = 844 // safe fallback (iPhone 14)
+            }
+            return _screenHeight
+        }
+        static var isCompactHeight: Bool { screenHeight < 700 }
+        static var verticalScale: CGFloat { screenHeight / referenceHeight }
+
+        // Spacing
+        static var spacingXS: CGFloat { 4 * scale }
+        static var spacingS: CGFloat { 8 * scale }
+        static var spacingM: CGFloat { 12 * scale }
+        static var spacingL: CGFloat { 16 * scale }
+        static var spacingXL: CGFloat { 24 * scale }
+        static var spacingXXL: CGFloat { 32 * scale }
+        static var spacingHuge: CGFloat { 40 * scale }
+
+        // Padding
+        static var paddingH: CGFloat { 20 * scale }
+        static var paddingHLarge: CGFloat { 32 * scale }
+
+        // Buttons
+        static var buttonHeight: CGFloat { 52 * scale }
+        static var buttonHeightLarge: CGFloat { 56 * scale }
+
+        // Avatars
+        static var avatarSmall: CGFloat { 36 * scale }
+        static var avatarMedium: CGFloat { 44 * scale }
+        static var avatarLarge: CGFloat { 80 * scale }
+
+        // Icons
+        static var iconCircleSmall: CGFloat { 48 * scale }
+        static var iconCircleMedium: CGFloat { 64 * scale }
+        static var iconCircleLarge: CGFloat { 80 * scale }
+
+        // Login (uses min of width/height scale for compact devices)
+        static var logoSize: CGFloat { 130 * min(scale, verticalScale) }
+        static var logoContainer: CGFloat { 160 * min(scale, verticalScale) }
+
+        // Running controls
+        static var controlButtonSmall: CGFloat { 64 * scale }
+        static var controlButtonLarge: CGFloat { 80 * scale }
+
+        // Components
+        static var metricTileWidth: CGFloat { 150 * scale }
+        static var goalCardWidth: CGFloat { 140 * scale }
+        static var goalRingSize: CGFloat { 72 * scale }
+        static var mapHeight: CGFloat { 200 * scale }
+
+        // Helper
+        static func scaled(_ value: CGFloat) -> CGFloat { value * scale }
+    }
+
+    // MARK: - Scaled Font Sizes
+    enum FontSize {
+        static var hero: CGFloat { 48 * Layout.scale }
+        static var heroLarge: CGFloat { 56 * Layout.scale }
+        static var title: CGFloat { 24 * Layout.scale }
+        static var titleLarge: CGFloat { 28 * Layout.scale }
+        static var subtitle: CGFloat { 18 * Layout.scale }
+        static var body: CGFloat { 16 * Layout.scale }
+        static var bodySmall: CGFloat { 15 * Layout.scale }
+        static var caption: CGFloat { 12 * Layout.scale }
+        static var captionLarge: CGFloat { 14 * Layout.scale }
+        static var metric: CGFloat { 32 * Layout.scale }
+        static var metricLarge: CGFloat { 36 * Layout.scale }
+        static var metricSmall: CGFloat { 20 * Layout.scale }
+    }
 
     // MARK: - Colors
     enum Colors {

@@ -12,7 +12,7 @@ struct MyProfileView: View {
             Theme.Gradients.backgroundGradient.ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 24) {
+                VStack(spacing: Theme.Layout.spacingXL) {
                     // Profile Header
                     profileHeader
 
@@ -43,14 +43,14 @@ struct MyProfileView: View {
     // MARK: - Profile Header
 
     private var profileHeader: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: Theme.Layout.spacingM) {
             ZStack {
                 Circle()
                     .fill(Theme.Gradients.iceGradient)
-                    .frame(width: 80, height: 80)
+                    .frame(width: Theme.Layout.avatarLarge, height: Theme.Layout.avatarLarge)
 
                 Text(String(authManager.displayNickname.prefix(1)))
-                    .font(Theme.Fonts.title(32))
+                    .font(Theme.Fonts.title(Theme.FontSize.metric))
                     .foregroundColor(.white)
             }
 
@@ -65,7 +65,7 @@ struct MyProfileView: View {
     // MARK: - Visibility Section
 
     private var visibilitySection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
             Text("소셜")
                 .font(Theme.Fonts.subtitle())
                 .foregroundColor(Theme.Colors.textPrimary)
@@ -73,17 +73,17 @@ struct MyProfileView: View {
             VStack(spacing: 0) {
                 HStack {
                     Image(systemName: "eye.fill")
-                        .font(.system(size: 16))
+                        .font(.system(size: Theme.FontSize.body))
                         .foregroundColor(Theme.Colors.neonGreen)
-                        .frame(width: 28)
+                        .frame(width: Theme.Layout.scaled(28))
 
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Theme.Layout.scaled(2)) {
                         Text("운동 기록 공개")
-                            .font(Theme.Fonts.body(15))
+                            .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                             .foregroundColor(Theme.Colors.textPrimary)
 
                         Text("친구의 소셜 피드에 내 운동이 표시됩니다")
-                            .font(Theme.Fonts.caption(12))
+                            .font(Theme.Fonts.caption(Theme.FontSize.caption))
                             .foregroundColor(Theme.Colors.textTertiary)
                     }
 
@@ -101,8 +101,8 @@ struct MyProfileView: View {
                             }
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+                .padding(.horizontal, Theme.Layout.spacingL)
+                .padding(.vertical, Theme.Layout.scaled(14))
             }
             .glassBackground()
         }
@@ -111,7 +111,7 @@ struct MyProfileView: View {
     // MARK: - Voice Settings
 
     private var voiceSettingsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
             Text("음성 안내")
                 .font(Theme.Fonts.subtitle())
                 .foregroundColor(Theme.Colors.textPrimary)
@@ -120,12 +120,12 @@ struct MyProfileView: View {
                 // 음성 피드백 ON/OFF
                 HStack {
                     Image(systemName: "speaker.wave.2.fill")
-                        .font(.system(size: 16))
+                        .font(.system(size: Theme.FontSize.body))
                         .foregroundColor(Theme.Colors.neonCyan)
-                        .frame(width: 28)
+                        .frame(width: Theme.Layout.scaled(28))
 
                     Text("음성 피드백")
-                        .font(Theme.Fonts.body(15))
+                        .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                         .foregroundColor(Theme.Colors.textPrimary)
 
                     Spacer()
@@ -134,13 +134,13 @@ struct MyProfileView: View {
                         .tint(Theme.Colors.neonCyan)
                         .labelsHidden()
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+                .padding(.horizontal, Theme.Layout.spacingL)
+                .padding(.vertical, Theme.Layout.scaled(14))
             }
             .glassBackground()
 
             Text("러닝 중 거리, 페이스, 랩 정보를 음성으로 안내합니다")
-                .font(Theme.Fonts.caption(12))
+                .font(Theme.Fonts.caption(Theme.FontSize.caption))
                 .foregroundColor(Theme.Colors.textTertiary)
         }
     }
@@ -148,7 +148,7 @@ struct MyProfileView: View {
     // MARK: - Language Settings
 
     private var languageSettingsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
             Text("언어")
                 .font(Theme.Fonts.subtitle())
                 .foregroundColor(Theme.Colors.textPrimary)
@@ -156,12 +156,12 @@ struct MyProfileView: View {
             VStack(spacing: 0) {
                 HStack {
                     Image(systemName: "globe")
-                        .font(.system(size: 16))
+                        .font(.system(size: Theme.FontSize.body))
                         .foregroundColor(Theme.Colors.neonPurple)
-                        .frame(width: 28)
+                        .frame(width: Theme.Layout.scaled(28))
 
                     Text("음성 언어")
-                        .font(Theme.Fonts.body(15))
+                        .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                         .foregroundColor(Theme.Colors.textPrimary)
 
                     Spacer()
@@ -172,15 +172,15 @@ struct MyProfileView: View {
                         }
                     }
                     .pickerStyle(.segmented)
-                    .frame(width: 200)
+                    .frame(width: Theme.Layout.scaled(200))
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+                .padding(.horizontal, Theme.Layout.spacingL)
+                .padding(.vertical, Theme.Layout.scaled(14))
             }
             .glassBackground()
 
             Text(languageDescription)
-                .font(Theme.Fonts.caption(12))
+                .font(Theme.Fonts.caption(Theme.FontSize.caption))
                 .foregroundColor(Theme.Colors.textTertiary)
         }
     }
@@ -207,10 +207,10 @@ struct MyProfileView: View {
                 Image(systemName: "rectangle.portrait.and.arrow.right")
                 Text("로그아웃")
             }
-            .font(Theme.Fonts.body(15))
+            .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
             .foregroundColor(Theme.Colors.neonRed)
             .frame(maxWidth: .infinity)
-            .frame(height: 48)
+            .frame(height: Theme.Layout.scaled(48))
             .glassBackground()
         }
     }

@@ -18,9 +18,9 @@ struct WeeklyChartView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
             Text("주간 러닝")
-                .font(Theme.Fonts.subtitle(16))
+                .font(Theme.Fonts.subtitle(Theme.FontSize.body))
                 .foregroundColor(Theme.Colors.textPrimary)
                 .padding(.horizontal)
 
@@ -65,7 +65,7 @@ struct WeeklyChartView: View {
                 .padding(.horizontal)
             }
         }
-        .padding(.vertical, 16)
+        .padding(.vertical, Theme.Layout.spacingL)
         .onAppear {
             withAnimation(.easeOut(duration: 0.8).delay(0.2)) {
                 animateChart = true
@@ -74,12 +74,12 @@ struct WeeklyChartView: View {
     }
 
     private var placeholderChart: some View {
-        HStack(alignment: .bottom, spacing: 8) {
+        HStack(alignment: .bottom, spacing: Theme.Layout.spacingS) {
             ForEach(["월", "화", "수", "목", "금", "토", "일"], id: \.self) { day in
                 VStack {
                     RoundedRectangle(cornerRadius: 4)
                         .fill(Theme.Colors.surfaceLight)
-                        .frame(height: 40)
+                        .frame(height: Theme.Layout.spacingHuge)
 
                     Text(day)
                         .font(.caption2)
@@ -87,7 +87,7 @@ struct WeeklyChartView: View {
                 }
             }
         }
-        .frame(height: 100)
+        .frame(height: Theme.Layout.scaled(100))
         .padding(.horizontal)
     }
 }

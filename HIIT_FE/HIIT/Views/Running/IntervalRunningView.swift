@@ -107,7 +107,7 @@ struct IntervalRunningView: View {
                     Spacer()
                     paceAlertBanner
                         .transition(.move(edge: .bottom).combined(with: .opacity))
-                        .padding(.bottom, 140)
+                        .padding(.bottom, Theme.Layout.scaled(140))
                 }
                 .zIndex(10)
             }
@@ -117,38 +117,38 @@ struct IntervalRunningView: View {
     // MARK: - Pre-Start View
 
     private var preStartView: some View {
-        VStack(spacing: 32) {
+        VStack(spacing: Theme.Layout.spacingXXL) {
             Spacer()
 
             // Config Summary
-            VStack(spacing: 16) {
+            VStack(spacing: Theme.Layout.spacingL) {
                 ZStack {
                     Circle()
                         .fill(Theme.Colors.neonOrange.opacity(0.1))
-                        .frame(width: 120, height: 120)
+                        .frame(width: Theme.Layout.scaled(120), height: Theme.Layout.scaled(120))
                         .blur(radius: 20)
 
                     Image(systemName: "flame.fill")
-                        .font(.system(size: 52))
+                        .font(.system(size: Theme.FontSize.hero))
                         .foregroundStyle(Theme.Gradients.fireGradient)
                 }
 
                 Text("인터벌 러닝")
-                    .font(Theme.Fonts.title(26))
+                    .font(Theme.Fonts.title(Theme.FontSize.title))
                     .foregroundColor(Theme.Colors.textPrimary)
 
-                VStack(spacing: 8) {
+                VStack(spacing: Theme.Layout.spacingS) {
                     Text("\(config.totalSets)세트 × \(config.sprintDistance)m")
-                        .font(Theme.Fonts.subtitle(18))
+                        .font(Theme.Fonts.subtitle(Theme.FontSize.subtitle))
                         .foregroundColor(Theme.Colors.textSecondary)
 
-                    HStack(spacing: 20) {
+                    HStack(spacing: Theme.Layout.paddingH) {
                         Label(config.sprintPaceString, systemImage: "hare.fill")
-                            .font(Theme.Fonts.metricSmall(14))
+                            .font(Theme.Fonts.metricSmall(Theme.FontSize.captionLarge))
                             .foregroundColor(Theme.Colors.neonRed)
 
                         Label(config.recoveryPaceString, systemImage: "tortoise.fill")
-                            .font(Theme.Fonts.metricSmall(14))
+                            .font(Theme.Fonts.metricSmall(Theme.FontSize.captionLarge))
                             .foregroundColor(Theme.Colors.neonCyan)
                     }
                 }
@@ -163,14 +163,14 @@ struct IntervalRunningView: View {
                     startTracking()
                 }
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: Theme.Layout.scaled(10)) {
                     Image(systemName: "play.fill")
-                        .font(.system(size: 22))
+                        .font(.system(size: Theme.Layout.scaled(22)))
                     Text("시작")
-                        .font(Theme.Fonts.subtitle(20))
+                        .font(Theme.Fonts.subtitle(Theme.FontSize.metricSmall))
                 }
                 .foregroundColor(.white)
-                .frame(width: 200, height: 60)
+                .frame(width: Theme.Layout.scaled(200), height: Theme.Layout.scaled(60))
                 .background(Theme.Gradients.fireGradient)
                 .clipShape(Capsule())
                 .shadow(color: Theme.Colors.neonOrange.opacity(0.5), radius: 20, y: 4)
@@ -181,10 +181,10 @@ struct IntervalRunningView: View {
                 isPresented = false
             } label: {
                 Text("뒤로가기")
-                    .font(Theme.Fonts.body(15))
+                    .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
-            .padding(.bottom, 40)
+            .padding(.bottom, Theme.Layout.spacingHuge)
         }
     }
 
@@ -194,103 +194,103 @@ struct IntervalRunningView: View {
         VStack(spacing: 0) {
             // Phase Header
             phaseHeader
-                .padding(.top, 16)
+                .padding(.top, Theme.Layout.spacingL)
 
             // Current Lap Distance (Hero)
-            VStack(spacing: 4) {
+            VStack(spacing: Theme.Layout.spacingXS) {
                 Text(String(format: "%.0f", locationManager.currentLapDistance))
-                    .font(Theme.Fonts.hero(56))
+                    .font(Theme.Fonts.hero(Theme.FontSize.heroLarge))
                     .foregroundColor(currentPhase.color)
                     .monospacedDigit()
                     .shadow(color: currentPhase.color.opacity(0.3), radius: 12)
                     .contentTransition(.numericText())
 
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.Layout.spacingXS) {
                     Text("/ \(config.sprintDistance)m")
-                        .font(Theme.Fonts.metricSmall(16))
+                        .font(Theme.Fonts.metricSmall(Theme.FontSize.body))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
             }
-            .padding(.top, 8)
+            .padding(.top, Theme.Layout.spacingS)
 
             // Progress bar for current lap
             lapProgressBar
-                .padding(.horizontal, 32)
-                .padding(.top, 8)
+                .padding(.horizontal, Theme.Layout.paddingHLarge)
+                .padding(.top, Theme.Layout.spacingS)
 
             Spacer()
 
             // 2x2 Metrics Grid
             metricsGrid
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.Layout.paddingH)
 
             Spacer()
 
             // Heart Rate Zone + Set Counter
-            HStack(spacing: 16) {
+            HStack(spacing: Theme.Layout.spacingL) {
                 // Heart Rate
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.Layout.spacingS) {
                     Image(systemName: "heart.fill")
-                        .font(.system(size: 14))
+                        .font(.system(size: Theme.FontSize.captionLarge))
                         .foregroundColor(Theme.Colors.neonRed)
                     Text(currentHeartRate > 0 ? "\(currentHeartRate)" : "--")
-                        .font(Theme.Fonts.metricSmall(18))
+                        .font(Theme.Fonts.metricSmall(Theme.FontSize.subtitle))
                         .foregroundColor(Theme.Colors.textPrimary)
                     Text("bpm")
-                        .font(Theme.Fonts.caption(11))
+                        .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
 
                 Spacer()
 
                 // Set Counter
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.Layout.spacingXS) {
                     Text("\(currentSet)")
-                        .font(Theme.Fonts.metric(24))
+                        .font(Theme.Fonts.metric(Theme.FontSize.title))
                         .foregroundColor(currentPhase.color)
                     Text("/\(config.totalSets)")
-                        .font(Theme.Fonts.metricSmall(16))
+                        .font(Theme.Fonts.metricSmall(Theme.FontSize.body))
                         .foregroundColor(Theme.Colors.textTertiary)
                     Text("세트")
-                        .font(Theme.Fonts.caption(12))
+                        .font(Theme.Fonts.caption(Theme.FontSize.caption))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, Theme.Layout.scaled(28))
 
             // Timer
             Text(formatTime(locationManager.elapsedTime))
-                .font(Theme.Fonts.metricSmall(16))
+                .font(Theme.Fonts.metricSmall(Theme.FontSize.body))
                 .foregroundColor(Theme.Colors.textTertiary)
                 .monospacedDigit()
-                .padding(.top, 8)
+                .padding(.top, Theme.Layout.spacingS)
 
             // Controls
             controlButtons
-                .padding(.bottom, 40)
-                .padding(.top, 12)
+                .padding(.bottom, Theme.Layout.spacingHuge)
+                .padding(.top, Theme.Layout.spacingM)
         }
     }
 
     // MARK: - Phase Header
 
     private var phaseHeader: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Layout.spacingS) {
             Text(currentPhase.emoji)
-                .font(.system(size: 18))
+                .font(.system(size: Theme.FontSize.subtitle))
 
             Text(currentPhase.label)
-                .font(Theme.Fonts.subtitle(18))
+                .font(Theme.Fonts.subtitle(Theme.FontSize.subtitle))
                 .foregroundColor(currentPhase.color)
 
             Spacer()
 
             // Total distance
             Text(String(format: "%.2fkm", locationManager.totalDistance / 1000))
-                .font(Theme.Fonts.metricSmall(14))
+                .font(Theme.Fonts.metricSmall(Theme.FontSize.captionLarge))
                 .foregroundColor(Theme.Colors.textSecondary)
         }
-        .padding(.horizontal, 28)
+        .padding(.horizontal, Theme.Layout.scaled(28))
         .animation(Theme.Animation.smooth, value: currentPhase)
     }
 
@@ -324,7 +324,7 @@ struct IntervalRunningView: View {
         LazyVGrid(columns: [
             GridItem(.flexible()),
             GridItem(.flexible())
-        ], spacing: 14) {
+        ], spacing: Theme.Layout.scaled(14)) {
             metricCell(
                 label: "페이스",
                 value: formatPace(locationManager.currentPace),
@@ -353,25 +353,25 @@ struct IntervalRunningView: View {
     }
 
     private func metricCell(label: String, value: String, unit: String, color: Color) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Theme.Layout.scaled(6)) {
             Text(label)
-                .font(Theme.Fonts.caption(12))
+                .font(Theme.Fonts.caption(Theme.FontSize.caption))
                 .foregroundColor(Theme.Colors.textSecondary)
 
-            HStack(alignment: .lastTextBaseline, spacing: 2) {
+            HStack(alignment: .lastTextBaseline, spacing: Theme.Layout.scaled(2)) {
                 Text(value)
-                    .font(Theme.Fonts.metric(30))
+                    .font(Theme.Fonts.metric(Theme.Layout.scaled(30)))
                     .foregroundColor(Theme.Colors.textPrimary)
                     .shadow(color: color.opacity(0.3), radius: 6)
                     .monospacedDigit()
 
                 Text(unit)
-                    .font(Theme.Fonts.caption(11))
+                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
+        .padding(.vertical, Theme.Layout.scaled(14))
         .glassBackground()
     }
 
@@ -388,15 +388,15 @@ struct IntervalRunningView: View {
     }
 
     private var activeControls: some View {
-        HStack(spacing: 36) {
+        HStack(spacing: Theme.Layout.scaled(36)) {
             // Lap Record
             Button {
                 recordLap()
             } label: {
                 Image(systemName: "flag.fill")
-                    .font(.system(size: 24))
+                    .font(.system(size: Theme.FontSize.title))
                     .foregroundColor(Theme.Colors.neonOrange)
-                    .frame(width: 64, height: 64)
+                    .frame(width: Theme.Layout.controlButtonSmall, height: Theme.Layout.controlButtonSmall)
                     .background(Theme.Colors.neonOrange.opacity(0.15))
                     .clipShape(Circle())
                     .overlay(Circle().stroke(Theme.Colors.neonOrange.opacity(0.3), lineWidth: 2))
@@ -408,9 +408,9 @@ struct IntervalRunningView: View {
                 pauseTracking()
             } label: {
                 Image(systemName: "pause.fill")
-                    .font(.system(size: 28))
+                    .font(.system(size: Theme.FontSize.titleLarge))
                     .foregroundColor(.white)
-                    .frame(width: 80, height: 80)
+                    .frame(width: Theme.Layout.controlButtonLarge, height: Theme.Layout.controlButtonLarge)
                     .background(currentPhase.gradient)
                     .clipShape(Circle())
                     .shadow(color: currentPhase.color.opacity(0.5), radius: 16)
@@ -419,15 +419,15 @@ struct IntervalRunningView: View {
     }
 
     private var pausedControls: some View {
-        HStack(spacing: 36) {
+        HStack(spacing: Theme.Layout.scaled(36)) {
             // Delete
             Button {
                 showDeleteConfirm = true
             } label: {
                 Image(systemName: "trash.fill")
-                    .font(.system(size: 22))
+                    .font(.system(size: Theme.Layout.scaled(22)))
                     .foregroundColor(Theme.Colors.neonRed)
-                    .frame(width: 64, height: 64)
+                    .frame(width: Theme.Layout.controlButtonSmall, height: Theme.Layout.controlButtonSmall)
                     .background(Theme.Colors.neonRed.opacity(0.15))
                     .clipShape(Circle())
                     .overlay(Circle().stroke(Theme.Colors.neonRed.opacity(0.3), lineWidth: 2))
@@ -447,9 +447,9 @@ struct IntervalRunningView: View {
                 resumeTracking()
             } label: {
                 Image(systemName: "play.fill")
-                    .font(.system(size: 28))
+                    .font(.system(size: Theme.FontSize.titleLarge))
                     .foregroundColor(.white)
-                    .frame(width: 80, height: 80)
+                    .frame(width: Theme.Layout.controlButtonLarge, height: Theme.Layout.controlButtonLarge)
                     .background(Theme.Gradients.cyanGlow)
                     .clipShape(Circle())
                     .shadow(color: Theme.Colors.neonCyan.opacity(0.5), radius: 16)
@@ -465,14 +465,14 @@ struct IntervalRunningView: View {
             Button {
                 endWorkout()
             } label: {
-                VStack(spacing: 4) {
+                VStack(spacing: Theme.Layout.spacingXS) {
                     Image(systemName: "stop.fill")
-                        .font(.system(size: 22))
+                        .font(.system(size: Theme.Layout.scaled(22)))
                     Text("종료")
-                        .font(Theme.Fonts.caption(11))
+                        .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
                 }
                 .foregroundColor(Theme.Colors.neonYellow)
-                .frame(width: 64, height: 64)
+                .frame(width: Theme.Layout.controlButtonSmall, height: Theme.Layout.controlButtonSmall)
                 .background(Theme.Colors.neonYellow.opacity(0.15))
                 .clipShape(Circle())
                 .overlay(Circle().stroke(Theme.Colors.neonYellow.opacity(0.3), lineWidth: 2))
@@ -483,39 +483,39 @@ struct IntervalRunningView: View {
     // MARK: - Lap Banner
 
     private var lapBanner: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Layout.spacingM) {
             Image(systemName: "flag.checkered")
-                .font(.system(size: 16, weight: .bold))
+                .font(.system(size: Theme.FontSize.body, weight: .bold))
                 .foregroundColor(.white)
 
             Text(lapBannerMessage)
-                .font(Theme.Fonts.subtitle(15))
+                .font(Theme.Fonts.subtitle(Theme.FontSize.bodySmall))
                 .foregroundColor(.white)
 
             Spacer()
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
+        .padding(.horizontal, Theme.Layout.paddingH)
+        .padding(.vertical, Theme.Layout.scaled(14))
         .background(
             RoundedRectangle(cornerRadius: Theme.Radius.large)
                 .fill(lapBannerColor.opacity(0.85))
         )
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
+        .padding(.horizontal, Theme.Layout.paddingH)
+        .padding(.top, Theme.Layout.spacingS)
     }
 
     // MARK: - Pace Alert Banner
 
     private var paceAlertBanner: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Layout.spacingS) {
             Image(systemName: "bell.fill")
-                .font(.system(size: 14))
+                .font(.system(size: Theme.FontSize.captionLarge))
             Text(paceAlertMessage)
-                .font(Theme.Fonts.subtitle(14))
+                .font(Theme.Fonts.subtitle(Theme.FontSize.captionLarge))
         }
         .foregroundColor(.black)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
+        .padding(.horizontal, Theme.Layout.paddingH)
+        .padding(.vertical, Theme.Layout.scaled(10))
         .background(
             Capsule()
                 .fill(Theme.Colors.neonYellow)

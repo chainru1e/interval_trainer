@@ -251,7 +251,7 @@ struct SummaryMetric: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 20, weight: .semibold))
+                .font(WatchTheme.Fonts.title(20))
                 .foregroundColor(color)
                 .shadow(color: color.opacity(0.4), radius: 3)
                 .frame(width: 28)
@@ -263,7 +263,7 @@ struct SummaryMetric: View {
 
             HStack(spacing: 4) {
                 Text(value)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
+                    .font(WatchTheme.Fonts.subtitle(18))
                     .foregroundColor(color)
 
                 if !unit.isEmpty {
@@ -283,13 +283,13 @@ struct LapRow: View {
     var body: some View {
         HStack {
             Text("#\(lap.number)")
-                .font(.system(size: 12, weight: .bold))
+                .font(WatchTheme.Fonts.body(12))
                 .foregroundColor(WatchTheme.Colors.neonOrange)
                 .frame(width: 30, alignment: .leading)
 
             if let lapType = lap.lapType {
                 Text(lapType.rawValue)
-                    .font(.system(size: 10))
+                    .font(WatchTheme.Fonts.caption())
                     .foregroundColor(lapType == .sprint ? WatchTheme.Colors.neonRed : WatchTheme.Colors.neonCyan)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
@@ -302,11 +302,11 @@ struct LapRow: View {
             Spacer()
 
             Text(lap.duration.toTimeString(includeHours: false))
-                .font(.system(size: 12, weight: .semibold))
+                .font(WatchTheme.Fonts.body(12))
                 .foregroundColor(WatchTheme.Colors.textPrimary)
 
             Text(lap.averagePace.toPaceString())
-                .font(.system(size: 12, weight: .semibold))
+                .font(WatchTheme.Fonts.body(12))
                 .foregroundColor(WatchTheme.Colors.neonGreen)
         }
         .padding(.vertical, 4)

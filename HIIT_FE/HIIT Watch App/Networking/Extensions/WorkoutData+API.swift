@@ -28,12 +28,7 @@ extension WorkoutData {
 // MARK: - WorkoutType → 백엔드 enum 매핑
 extension WorkoutType {
     var apiValue: String {
-        switch self {
-        case .basic: return "BASIC"
-        case .track: return "TRACK"
-        case .treadmill: return "TREADMILL"
-        case .intervalTrack: return "INTERVAL_TRACK"
-        }
+        return "INTERVAL_TRACK"
     }
 }
 

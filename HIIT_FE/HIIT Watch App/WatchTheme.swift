@@ -81,6 +81,30 @@ enum WatchTheme {
         static let medium: CGFloat = 10
         static let large: CGFloat = 14
     }
+
+    // MARK: - Layout
+    enum Layout {
+        static let controlButton: CGFloat = 44
+        static let bannerHeight: CGFloat = 50
+        static let hrSectionHeight: CGFloat = 28
+        static let buttonAreaHeight: CGFloat = 55
+        static let topSectionHeight: CGFloat = 50
+        static let timerSectionHeight: CGFloat = 40
+
+        static func proportional(_ base: CGFloat, screen: CGFloat, max: CGFloat) -> CGFloat {
+            min(screen * base, max)
+        }
+    }
+
+    // MARK: - FontScale
+    enum FontScale {
+        static func big(_ w: CGFloat) -> CGFloat { min(w * 0.16, 28) }
+        static func medium(_ w: CGFloat) -> CGFloat { min(w * 0.12, 22) }
+        static func small(_ w: CGFloat) -> CGFloat { min(w * 0.06, 11) }
+        static func label(_ w: CGFloat) -> CGFloat { min(w * 0.05, 9) }
+        static func title(_ w: CGFloat) -> CGFloat { min(w * 0.18, 32) }
+        static func subtitle(_ w: CGFloat) -> CGFloat { min(w * 0.10, 16) }
+    }
 }
 
 // MARK: - Color Hex Extension (Watch용)
