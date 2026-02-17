@@ -104,7 +104,7 @@ struct RunSummaryView: View {
 
                     // Save status
                     if let message = saveMessage {
-                        HStack(spacing: Theme.Layout.scaled(6)) {
+                        HStack(spacing: Theme.Layout.spacingIconText) {
                             Image(systemName: isSaved ? "checkmark.circle.fill" : "info.circle")
                                 .foregroundColor(isSaved ? Theme.Colors.neonGreen : Theme.Colors.neonOrange)
                             Text(message)
@@ -163,7 +163,7 @@ struct RunSummaryView: View {
     }
 
     private func summaryMetric(label: String, value: String, unit: String) -> some View {
-        VStack(spacing: Theme.Layout.scaled(6)) {
+        VStack(spacing: Theme.Layout.spacingIconText) {
             Text(label)
                 .font(Theme.Fonts.caption(Theme.FontSize.caption))
                 .foregroundColor(Theme.Colors.textSecondary)
@@ -174,7 +174,7 @@ struct RunSummaryView: View {
 
             if !unit.isEmpty {
                 Text(unit)
-                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                    .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
         }
@@ -242,7 +242,7 @@ struct RunSummaryView: View {
             // Average Pace Summary
             HStack(spacing: Theme.Layout.spacingM) {
                 // Sprint avg
-                VStack(spacing: Theme.Layout.scaled(6)) {
+                VStack(spacing: Theme.Layout.spacingIconText) {
                     HStack(spacing: Theme.Layout.spacingXS) {
                         Circle()
                             .fill(Theme.Colors.neonRed)
@@ -255,16 +255,16 @@ struct RunSummaryView: View {
                         .font(Theme.Fonts.metric(Theme.FontSize.title))
                         .foregroundColor(Theme.Colors.neonRed)
                     Text("/km")
-                        .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                        .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, Theme.Layout.scaled(14))
+                .padding(.vertical, Theme.Layout.spacingCardInner)
                 .glassBackground()
                 .neonBorder(Theme.Colors.neonRed)
 
                 // Recovery avg
-                VStack(spacing: Theme.Layout.scaled(6)) {
+                VStack(spacing: Theme.Layout.spacingIconText) {
                     HStack(spacing: Theme.Layout.spacingXS) {
                         Circle()
                             .fill(Theme.Colors.neonCyan)
@@ -277,11 +277,11 @@ struct RunSummaryView: View {
                         .font(Theme.Fonts.metric(Theme.FontSize.title))
                         .foregroundColor(Theme.Colors.neonCyan)
                     Text("/km")
-                        .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                        .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, Theme.Layout.scaled(14))
+                .padding(.vertical, Theme.Layout.spacingCardInner)
                 .glassBackground()
                 .neonBorder(Theme.Colors.neonCyan)
             }
@@ -302,11 +302,11 @@ struct RunSummaryView: View {
 
         return HStack(spacing: Theme.Layout.spacingM) {
             // Phase indicator
-            VStack(spacing: Theme.Layout.scaled(2)) {
+            VStack(spacing: Theme.Layout.spacingXXS) {
                 Text(phaseEmoji)
                     .font(.system(size: Theme.FontSize.captionLarge))
                 Text("#\(lap.number)")
-                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                    .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                     .foregroundColor(color)
             }
             .frame(width: Theme.Layout.avatarSmall)
@@ -331,7 +331,7 @@ struct RunSummaryView: View {
             Spacer()
 
             // Pace
-            VStack(alignment: .trailing, spacing: Theme.Layout.scaled(2)) {
+            VStack(alignment: .trailing, spacing: Theme.Layout.spacingXXS) {
                 Text(formatPace(lap.averagePace))
                     .font(Theme.Fonts.metricSmall(Theme.FontSize.subtitle))
                     .foregroundColor(Theme.Colors.textPrimary)

@@ -52,7 +52,7 @@ struct HistoryListView: View {
     }
 
     private func workoutRow(_ workout: WorkoutRecord) -> some View {
-        HStack(spacing: Theme.Layout.scaled(14)) {
+        HStack(spacing: Theme.Layout.spacingCardInner) {
             ZStack {
                 Circle()
                     .fill(accentColor(for: workout.workoutType).opacity(0.15))
@@ -64,21 +64,21 @@ struct HistoryListView: View {
             }
 
             VStack(alignment: .leading, spacing: Theme.Layout.spacingXS) {
-                HStack(spacing: Theme.Layout.scaled(6)) {
+                HStack(spacing: Theme.Layout.spacingIconText) {
                     Text(workout.workoutTypeName)
                         .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                         .foregroundColor(Theme.Colors.textPrimary)
 
                     if workout.isFromWatch {
-                        HStack(spacing: Theme.Layout.scaled(2)) {
+                        HStack(spacing: Theme.Layout.spacingXXS) {
                             Image(systemName: "applewatch")
                                 .font(.system(size: Theme.Layout.scaled(9)))
                             Text("Watch")
                                 .font(.system(size: Theme.Layout.scaled(9)))
                         }
                         .foregroundColor(Theme.Colors.textTertiary)
-                        .padding(.horizontal, Theme.Layout.scaled(6))
-                        .padding(.vertical, Theme.Layout.scaled(2))
+                        .padding(.horizontal, Theme.Layout.spacingIconText)
+                        .padding(.vertical, Theme.Layout.spacingXXS)
                         .background(Theme.Colors.surfaceLight)
                         .cornerRadius(4)
                     }
@@ -86,7 +86,7 @@ struct HistoryListView: View {
 
                 HStack(spacing: Theme.Layout.spacingXS) {
                     Text(workout.formattedDistance + " · " + workout.formattedDuration)
-                        .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
+                        .font(Theme.Fonts.caption(Theme.FontSize.captionSmall))
                         .foregroundColor(Theme.Colors.textSecondary)
 
                     if workout.isPending {
@@ -99,7 +99,7 @@ struct HistoryListView: View {
 
             Spacer()
 
-            VStack(alignment: .trailing, spacing: Theme.Layout.scaled(2)) {
+            VStack(alignment: .trailing, spacing: Theme.Layout.spacingXXS) {
                 Text(workout.formattedPace)
                     .font(Theme.Fonts.metricSmall(Theme.FontSize.body))
                     .foregroundColor(Theme.Colors.textPrimary)

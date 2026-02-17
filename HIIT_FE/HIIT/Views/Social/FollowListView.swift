@@ -71,7 +71,7 @@ struct FollowListView: View {
 
                         Rectangle()
                             .fill(selectedTab == tab ? Theme.Colors.neonCyan : Color.clear)
-                            .frame(height: Theme.Layout.scaled(2))
+                            .frame(height: Theme.Layout.tabIndicatorHeight)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -115,14 +115,14 @@ struct FollowListView: View {
             }
 
             // Name
-            VStack(alignment: .leading, spacing: Theme.Layout.scaled(2)) {
+            VStack(alignment: .leading, spacing: Theme.Layout.spacingXXS) {
                 Text(user.nickname ?? "Unknown")
                     .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 if let dateStr = user.followedAt {
                     Text(formatDate(dateStr))
-                        .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                        .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
             }
@@ -138,7 +138,7 @@ struct FollowListView: View {
                         .font(Theme.Fonts.caption(Theme.FontSize.caption))
                         .foregroundColor(Theme.Colors.textSecondary)
                         .padding(.horizontal, Theme.Layout.spacingM)
-                        .padding(.vertical, Theme.Layout.scaled(6))
+                        .padding(.vertical, Theme.Layout.spacingIconText)
                         .background(
                             Capsule()
                                 .fill(Theme.Colors.surfaceLight)

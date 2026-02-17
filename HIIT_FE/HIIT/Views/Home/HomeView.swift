@@ -180,7 +180,7 @@ struct HomeView: View {
     }
 
     private func workoutCard(_ workout: WorkoutRecord) -> some View {
-        HStack(spacing: Theme.Layout.scaled(14)) {
+        HStack(spacing: Theme.Layout.spacingCardInner) {
             // Icon
             ZStack {
                 Circle()
@@ -207,14 +207,14 @@ struct HomeView: View {
                 }
 
                 Text(workout.formattedDistance + " · " + workout.formattedDuration)
-                    .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
+                    .font(Theme.Fonts.caption(Theme.FontSize.captionSmall))
                     .foregroundColor(Theme.Colors.textSecondary)
             }
 
             Spacer()
 
             // Pace
-            VStack(alignment: .trailing, spacing: Theme.Layout.scaled(2)) {
+            VStack(alignment: .trailing, spacing: Theme.Layout.spacingXXS) {
                 Text(workout.formattedPace)
                     .font(Theme.Fonts.metricSmall(Theme.FontSize.body))
                     .foregroundColor(Theme.Colors.textPrimary)

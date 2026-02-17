@@ -72,7 +72,7 @@ struct IntervalCalendarView: View {
                         let hasWorkout = workoutDates.contains(dateStr)
                         let isToday = isCurrentDay(day)
 
-                        VStack(spacing: Theme.Layout.scaled(2)) {
+                        VStack(spacing: Theme.Layout.spacingXXS) {
                             Text("\(day)")
                                 .font(Theme.Fonts.body(Theme.FontSize.captionLarge))
                                 .foregroundColor(isToday ? Theme.Colors.neonOrange : Theme.Colors.textPrimary)
@@ -80,7 +80,7 @@ struct IntervalCalendarView: View {
 
                             Circle()
                                 .fill(hasWorkout ? Theme.Colors.neonOrange : Color.clear)
-                                .frame(width: Theme.Layout.scaled(6), height: Theme.Layout.scaled(6))
+                                .frame(width: Theme.Layout.spacingIconText, height: Theme.Layout.spacingIconText)
                         }
                         .frame(height: Theme.Layout.scaled(36))
                     }

@@ -83,7 +83,7 @@ struct RunReadyView: View {
                     .offset(y: animateContent ? 0 : 50)
                     .opacity(animateContent ? 1 : 0)
 
-                Spacer(minLength: 40)
+                Spacer(minLength: Theme.Layout.spacingHuge)
             }
         }
         .onAppear {
@@ -103,10 +103,10 @@ struct RunReadyView: View {
         VStack(alignment: .leading, spacing: Theme.Layout.spacingL) {
             // Top Row
             HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: Theme.Layout.scaled(6)) {
+                VStack(alignment: .leading, spacing: Theme.Layout.spacingIconText) {
                     HStack(spacing: Theme.Layout.spacingS) {
                         Image(systemName: "flame.fill")
-                            .font(.system(size: Theme.Layout.scaled(22)))
+                            .font(.system(size: Theme.FontSize.metricSmall))
                             .foregroundColor(Theme.Colors.neonOrange)
 
                         Text("마지막 설정")
@@ -136,7 +136,7 @@ struct RunReadyView: View {
 
             // Pace Info
             HStack(spacing: Theme.Layout.spacingXL) {
-                HStack(spacing: Theme.Layout.scaled(6)) {
+                HStack(spacing: Theme.Layout.spacingIconText) {
                     Circle()
                         .fill(Theme.Colors.neonRed)
                         .frame(width: Theme.Layout.spacingS, height: Theme.Layout.spacingS)
@@ -145,7 +145,7 @@ struct RunReadyView: View {
                         .foregroundColor(Theme.Colors.neonRed)
                 }
 
-                HStack(spacing: Theme.Layout.scaled(6)) {
+                HStack(spacing: Theme.Layout.spacingIconText) {
                     Circle()
                         .fill(Theme.Colors.neonCyan)
                         .frame(width: Theme.Layout.spacingS, height: Theme.Layout.spacingS)
@@ -159,7 +159,7 @@ struct RunReadyView: View {
 
             // Bottom: Estimated Distance
             Text("예상 총 거리 \(String(format: "%.1f", Double(intervalConfig.estimatedTotalDistance) / 1000))km")
-                .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
+                .font(Theme.Fonts.caption(Theme.FontSize.captionSmall))
                 .foregroundColor(Theme.Colors.textTertiary)
         }
         .padding(Theme.Layout.paddingH)

@@ -31,6 +31,7 @@ class AppSettings: ObservableObject {
         static let autoLapEnabled = "autoLapEnabled"
         static let voiceFeedbackEnabled = "voiceFeedbackEnabled"
         static let voiceLanguage = "voiceLanguage"
+        static let intervalDataFields = "intervalDataFields"
     }
 
     // MARK: - Published Properties
@@ -38,6 +39,7 @@ class AppSettings: ObservableObject {
     @Published var autoLapEnabled: Bool = true
     @Published var voiceFeedbackEnabled: Bool = true
     @Published var voiceLanguage: VoiceLanguageSetting = .korean
+    @Published var intervalDataFields: [DataFieldType] = DataFieldType.defaultFields
 
     // MARK: - Initialization
     private init() {
@@ -62,6 +64,13 @@ class AppSettings: ObservableObject {
 
         let savedLanguage = defaults.string(forKey: Keys.voiceLanguage) ?? VoiceLanguageSetting.korean.rawValue
         voiceLanguage = VoiceLanguageSetting(rawValue: savedLanguage) ?? .korean
+
+        // 데이터 필드 설정
+        if let data = defaults.data(forKey: Keys.intervalDataFields),
+           let decoded = try? JSONDecoder().decode([DataFieldType].self, from: data),
+           !decoded.isEmpty {
+            intervalDataFields = decoded
+        }
     }
 
     // MARK: - Save Methods
@@ -85,6 +94,15 @@ class AppSettings: ObservableObject {
         voiceLanguage = language
         defaults.set(language.rawValue, forKey: Keys.voiceLanguage)
         VoiceFeedbackManager.shared.language = VoiceLanguage(rawValue: language.rawValue) ?? .korean
+    }
+
+    func saveIntervalDataFields(_ fields: [DataFieldType]) {
+        let clamped = Array(fields.prefix(6))
+        guard !clamped.isEmpty else { return }
+        intervalDataFields = clamped
+        if let data = try? JSONEncoder().encode(clamped) {
+            defaults.set(data, forKey: Keys.intervalDataFields)
+        }
     }
 
     // MARK: - Helper

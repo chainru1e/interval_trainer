@@ -92,7 +92,7 @@ struct SocialFeedView: View {
                         .foregroundColor(.white)
                 }
 
-                VStack(alignment: .leading, spacing: Theme.Layout.scaled(2)) {
+                VStack(alignment: .leading, spacing: Theme.Layout.spacingXXS) {
                     Text(item.user.nickname)
                         .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                         .foregroundColor(Theme.Colors.textPrimary)
@@ -105,7 +105,7 @@ struct SocialFeedView: View {
                 Spacer()
 
                 Text(formatRelativeDate(item.startTime))
-                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                    .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
 
@@ -204,7 +204,7 @@ struct SocialFeedView: View {
                     .multilineTextAlignment(.center)
 
                 // Status badge
-                HStack(spacing: Theme.Layout.scaled(6)) {
+                HStack(spacing: Theme.Layout.spacingIconText) {
                     Circle()
                         .fill(authManager.isGuest ? Theme.Colors.neonPurple : Theme.Colors.neonOrange)
                         .frame(width: Theme.Layout.spacingS, height: Theme.Layout.spacingS)
@@ -213,7 +213,7 @@ struct SocialFeedView: View {
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
                 .padding(.horizontal, Theme.Layout.spacingM)
-                .padding(.vertical, Theme.Layout.scaled(6))
+                .padding(.vertical, Theme.Layout.spacingIconText)
                 .background(
                     Capsule()
                         .fill(Theme.Colors.surfaceLight)

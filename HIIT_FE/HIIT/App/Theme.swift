@@ -1,12 +1,15 @@
 import SwiftUI
 import UIKit
 
-// MARK: - HIIT Design System
+// MARK: - HIIT Design System (Mobile-First: iPhone SE 375pt 기준)
 enum Theme {
 
     // MARK: - Layout (Adaptive Sizing)
     enum Layout {
-        private static let referenceWidth: CGFloat = 390.0
+        // Mobile-first: iPhone SE (375pt) as reference
+        private static let referenceWidth: CGFloat = 375.0
+        private static let referenceHeight: CGFloat = 667.0
+
         nonisolated(unsafe) private static var _screenWidth: CGFloat = 0
         static var screenWidth: CGFloat {
             if _screenWidth > 0 { return _screenWidth }
@@ -18,14 +21,12 @@ enum Theme {
                 _screenWidth = UIScreen.main.bounds.width
             }
             if _screenWidth == 0 {
-                _screenWidth = 390 // safe fallback
+                _screenWidth = 375 // safe fallback (iPhone SE)
             }
             return _screenWidth
         }
         static var scale: CGFloat { screenWidth / referenceWidth }
 
-        // Height-based scaling (for vertical overflow on short devices like iPhone SE)
-        private static let referenceHeight: CGFloat = 844.0
         nonisolated(unsafe) private static var _screenHeight: CGFloat = 0
         static var screenHeight: CGFloat {
             if _screenHeight > 0 { return _screenHeight }
@@ -37,55 +38,75 @@ enum Theme {
                 _screenHeight = UIScreen.main.bounds.height
             }
             if _screenHeight == 0 {
-                _screenHeight = 844 // safe fallback (iPhone 14)
+                _screenHeight = 667 // safe fallback (iPhone SE)
             }
             return _screenHeight
         }
-        static var isCompactHeight: Bool { screenHeight < 700 }
         static var verticalScale: CGFloat { screenHeight / referenceHeight }
 
-        // Spacing
+        // MARK: Spacing
+        static var spacingXXS: CGFloat { 2 * scale }
         static var spacingXS: CGFloat { 4 * scale }
+        static var spacingIconText: CGFloat { 6 * scale }
         static var spacingS: CGFloat { 8 * scale }
         static var spacingM: CGFloat { 12 * scale }
+        static var spacingCardInner: CGFloat { 14 * scale }
         static var spacingL: CGFloat { 16 * scale }
         static var spacingXL: CGFloat { 24 * scale }
         static var spacingXXL: CGFloat { 32 * scale }
         static var spacingHuge: CGFloat { 40 * scale }
 
-        // Padding
+        // MARK: Padding
         static var paddingH: CGFloat { 20 * scale }
         static var paddingHLarge: CGFloat { 32 * scale }
 
-        // Buttons
+        // MARK: Buttons
         static var buttonHeight: CGFloat { 52 * scale }
         static var buttonHeightLarge: CGFloat { 56 * scale }
+        static var guestButtonHeight: CGFloat { 48 * scale }
+        static var startButtonWidth: CGFloat { 200 * scale }
+        static var startButtonHeight: CGFloat { 60 * scale }
 
-        // Avatars
+        // MARK: Avatars
         static var avatarSmall: CGFloat { 36 * scale }
         static var avatarMedium: CGFloat { 44 * scale }
         static var avatarLarge: CGFloat { 80 * scale }
 
-        // Icons
+        // MARK: Icons
         static var iconCircleSmall: CGFloat { 48 * scale }
         static var iconCircleMedium: CGFloat { 64 * scale }
         static var iconCircleLarge: CGFloat { 80 * scale }
 
-        // Login (uses min of width/height scale for compact devices)
-        static var logoSize: CGFloat { 130 * min(scale, verticalScale) }
-        static var logoContainer: CGFloat { 160 * min(scale, verticalScale) }
+        // MARK: Login
+        static var logoSize: CGFloat { 130 * scale }
+        static var logoContainer: CGFloat { 160 * scale }
+        static var orbLarge: CGFloat { 300 * scale }
+        static var orbMedium: CGFloat { 250 * scale }
+        static var orbSmall: CGFloat { 200 * scale }
 
-        // Running controls
+        // MARK: Running controls
         static var controlButtonSmall: CGFloat { 64 * scale }
         static var controlButtonLarge: CGFloat { 80 * scale }
+        static var controlSpacing: CGFloat { 36 * scale }
+        static var preStartCircle: CGFloat { 120 * scale }
+        static var progressBarHeight: CGFloat { 6 * scale }
 
-        // Components
+        // MARK: Components
         static var metricTileWidth: CGFloat { 150 * scale }
         static var goalCardWidth: CGFloat { 140 * scale }
         static var goalRingSize: CGFloat { 72 * scale }
+        static var goalRingWidth: CGFloat { 8 * scale }
         static var mapHeight: CGFloat { 200 * scale }
+        static var settingIconWidth: CGFloat { 28 * scale }
+        static var lapLabelWidth: CGFloat { 60 * scale }
+        static var tabIndicatorHeight: CGFloat { 2 * scale }
 
-        // Helper
+        // MARK: Sheets & Pickers
+        static var sheetHeight: CGFloat { 320 * scale }
+        static var sheetHeightLarge: CGFloat { 360 * scale }
+        static var pickerWidth: CGFloat { 100 * scale }
+
+        // MARK: Helper
         static func scaled(_ value: CGFloat) -> CGFloat { value * scale }
     }
 
@@ -98,8 +119,10 @@ enum Theme {
         static var subtitle: CGFloat { 18 * Layout.scale }
         static var body: CGFloat { 16 * Layout.scale }
         static var bodySmall: CGFloat { 15 * Layout.scale }
+        static var captionSmall: CGFloat { 13 * Layout.scale }
         static var caption: CGFloat { 12 * Layout.scale }
         static var captionLarge: CGFloat { 14 * Layout.scale }
+        static var unitLabel: CGFloat { 11 * Layout.scale }
         static var metric: CGFloat { 32 * Layout.scale }
         static var metricLarge: CGFloat { 36 * Layout.scale }
         static var metricSmall: CGFloat { 20 * Layout.scale }
@@ -178,31 +201,31 @@ enum Theme {
 
     // MARK: - Fonts
     enum Fonts {
-        static func hero(_ size: CGFloat = 48) -> Font {
+        static func hero(_ size: CGFloat = FontSize.hero) -> Font {
             .system(size: size, weight: .black, design: .rounded)
         }
 
-        static func title(_ size: CGFloat = 24) -> Font {
+        static func title(_ size: CGFloat = FontSize.title) -> Font {
             .system(size: size, weight: .bold, design: .rounded)
         }
 
-        static func subtitle(_ size: CGFloat = 18) -> Font {
+        static func subtitle(_ size: CGFloat = FontSize.subtitle) -> Font {
             .system(size: size, weight: .semibold, design: .rounded)
         }
 
-        static func body(_ size: CGFloat = 16) -> Font {
+        static func body(_ size: CGFloat = FontSize.body) -> Font {
             .system(size: size, weight: .medium, design: .default)
         }
 
-        static func caption(_ size: CGFloat = 12) -> Font {
+        static func caption(_ size: CGFloat = FontSize.caption) -> Font {
             .system(size: size, weight: .regular, design: .default)
         }
 
-        static func metric(_ size: CGFloat = 32) -> Font {
+        static func metric(_ size: CGFloat = FontSize.metric) -> Font {
             .system(size: size, weight: .bold, design: .monospaced)
         }
 
-        static func metricSmall(_ size: CGFloat = 20) -> Font {
+        static func metricSmall(_ size: CGFloat = FontSize.metricSmall) -> Font {
             .system(size: size, weight: .semibold, design: .monospaced)
         }
     }

@@ -46,11 +46,11 @@ struct WorkoutDetailView: View {
                 .foregroundColor(Theme.Colors.textPrimary)
 
             Text(formattedStartDate)
-                .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
+                .font(Theme.Fonts.caption(Theme.FontSize.captionSmall))
                 .foregroundColor(Theme.Colors.textSecondary)
 
             if workout.isFromWatch {
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.Layout.spacingXS) {
                     Image(systemName: "applewatch")
                     Text("Apple Watch에서 기록됨")
                 }
@@ -59,7 +59,7 @@ struct WorkoutDetailView: View {
             }
 
             if workout.isPending {
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.Layout.spacingXS) {
                     Image(systemName: "arrow.triangle.2.circlepath")
                     Text("동기화 대기 중")
                 }
@@ -90,9 +90,9 @@ struct WorkoutDetailView: View {
     }
 
     private func detailMetric(label: String, value: String, color: Color) -> some View {
-        VStack(spacing: 6) {
+        VStack(spacing: Theme.Layout.spacingIconText) {
             Text(label)
-                .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                 .foregroundColor(Theme.Colors.textSecondary)
 
             Text(value)
@@ -101,7 +101,7 @@ struct WorkoutDetailView: View {
                 .shadow(color: color.opacity(0.3), radius: 6)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, Theme.Layout.scaled(14))
+        .padding(.vertical, Theme.Layout.spacingCardInner)
         .glassBackground()
         .neonBorder(color, cornerRadius: Theme.Radius.medium)
     }
@@ -117,10 +117,10 @@ struct WorkoutDetailView: View {
                     Text("Lap \(lap.number)")
                         .font(Theme.Fonts.body(Theme.FontSize.captionLarge))
                         .foregroundColor(lapColor(for: lap.lapType))
-                        .frame(width: Theme.Layout.scaled(60), alignment: .leading)
+                        .frame(width: Theme.Layout.lapLabelWidth, alignment: .leading)
 
                     Text(lap.formattedDistance)
-                        .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
+                        .font(Theme.Fonts.caption(Theme.FontSize.captionSmall))
                         .foregroundColor(Theme.Colors.textSecondary)
 
                     Spacer()
@@ -133,7 +133,7 @@ struct WorkoutDetailView: View {
                         .font(Theme.Fonts.caption(Theme.Layout.scaled(10)))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
-                .padding(.horizontal, Theme.Layout.scaled(14))
+                .padding(.horizontal, Theme.Layout.spacingCardInner)
                 .padding(.vertical, Theme.Layout.scaled(10))
                 .glassBackground(cornerRadius: Theme.Radius.small)
             }

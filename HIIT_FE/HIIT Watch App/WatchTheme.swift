@@ -1,4 +1,5 @@
 import SwiftUI
+import WatchKit
 
 // MARK: - Watch Design System (iPhone Theme과 통일)
 enum WatchTheme {
@@ -84,16 +85,74 @@ enum WatchTheme {
 
     // MARK: - Layout
     enum Layout {
-        static let controlButton: CGFloat = 44
-        static let bannerHeight: CGFloat = 50
-        static let hrSectionHeight: CGFloat = 28
-        static let buttonAreaHeight: CGFloat = 55
-        static let topSectionHeight: CGFloat = 50
-        static let timerSectionHeight: CGFloat = 40
+        private static let referenceWidth: CGFloat = 162.0 // 41mm Watch (mobile-first)
+        static var screenWidth: CGFloat {
+            WKInterfaceDevice.current().screenBounds.width
+        }
+        static var scale: CGFloat { screenWidth / referenceWidth }
 
+        // Apple minimum tap target - never scale down
+        static let controlButton: CGFloat = 44
+
+        // Scaled layout constants
+        static var bannerHeight: CGFloat { 50 * scale }
+        static var hrSectionHeight: CGFloat { 28 * scale }
+        static var buttonAreaHeight: CGFloat { 55 * scale }
+        static var topSectionHeight: CGFloat { 50 * scale }
+        static var timerSectionHeight: CGFloat { 40 * scale }
+
+        // Spacing
+        static var spacingS: CGFloat { 4 * scale }
+        static var spacingM: CGFloat { 8 * scale }
+        static var spacingL: CGFloat { 12 * scale }
+        static var spacingXL: CGFloat { 16 * scale }
+        static var spacingXXL: CGFloat { 20 * scale }
+
+        // Padding
+        static var paddingV: CGFloat { 14 * scale }
+        static var paddingH: CGFloat { 10 * scale }
+
+        // Icons
+        static var iconLarge: CGFloat { 60 * scale }
+        static var iconMedium: CGFloat { 28 * scale }
+        static var iconFrameSmall: CGFloat { 30 * scale }
+
+        // Corner radius
+        static var cornerRadiusButton: CGFloat { 25 * scale }
+        static var cornerRadiusLarge: CGFloat { 20 * scale }
+
+        // Components
+        static var summaryMaxHeight: CGFloat { 150 * scale }
+        static var pickerHeight: CGFloat { 80 * scale }
+        static var stepperValueWidth: CGFloat { 100 * scale }
+        static var lapRowWidth: CGFloat { 30 * scale }
+
+        // Helper
+        static func scaled(_ value: CGFloat) -> CGFloat { value * scale }
         static func proportional(_ base: CGFloat, screen: CGFloat, max: CGFloat) -> CGFloat {
             min(screen * base, max)
         }
+    }
+
+    // MARK: - FontSize
+    enum FontSize {
+        static var bannerLap: CGFloat { 11 * Layout.scale }
+        static var bannerMedium: CGFloat { 13 * Layout.scale }
+        static var bannerLarge: CGFloat { 18 * Layout.scale }
+        static var bannerClose: CGFloat { 16 * Layout.scale }
+        static var zoneLabel: CGFloat { 8 * Layout.scale }
+        static var controlIcon: CGFloat { 16 * Layout.scale }
+        static var summaryTitle: CGFloat { 24 * Layout.scale }
+        static var summaryButton: CGFloat { 18 * Layout.scale }
+        static var lapBody: CGFloat { 12 * Layout.scale }
+        static var chevron: CGFloat { 12 * Layout.scale }
+        static var permissionIcon: CGFloat { 60 * Layout.scale }
+        static var permissionRowIcon: CGFloat { 20 * Layout.scale }
+        static var paceColon: CGFloat { 20 * Layout.scale }
+        static var infoSmall: CGFloat { 14 * Layout.scale }
+        static var infoLarge: CGFloat { 16 * Layout.scale }
+        static var infoValueSmall: CGFloat { 18 * Layout.scale }
+        static var infoValueLarge: CGFloat { 22 * Layout.scale }
     }
 
     // MARK: - FontScale

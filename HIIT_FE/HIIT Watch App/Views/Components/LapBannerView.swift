@@ -19,36 +19,36 @@ struct LapBannerView: View {
     }
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: WatchTheme.Layout.scaled(6)) {
             Text("LAP \(lap.number)")
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: WatchTheme.FontSize.bannerLap, weight: .bold))
                 .foregroundColor(.white.opacity(0.9))
 
             Spacer()
 
             Text(distanceText)
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.system(size: WatchTheme.FontSize.bannerMedium, weight: .semibold, design: .rounded))
                 .foregroundColor(.white.opacity(0.85))
 
             Text(lap.averagePace.toPaceString())
-                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .font(.system(size: WatchTheme.FontSize.bannerLarge, weight: .bold, design: .rounded))
                 .foregroundColor(.white)
 
             Text(lap.duration.toTimeString(includeHours: false))
-                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                .font(.system(size: WatchTheme.FontSize.bannerMedium, weight: .semibold, design: .rounded))
                 .foregroundColor(.white.opacity(0.85))
 
             Button {
                 onClose()
             } label: {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 16))
+                    .font(.system(size: WatchTheme.FontSize.bannerClose))
                     .foregroundColor(.white.opacity(0.6))
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.horizontal, WatchTheme.Layout.paddingH)
+        .padding(.vertical, WatchTheme.Layout.scaled(6))
         .background(accentColor)
     }
 }

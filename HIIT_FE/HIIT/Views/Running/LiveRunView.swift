@@ -58,7 +58,7 @@ struct LiveRunView: View {
                 .foregroundColor(Theme.Colors.textPrimary)
                 .monospacedDigit()
                 .shadow(color: Theme.Colors.neonCyan.opacity(0.3), radius: 12)
-                .padding(.top, Theme.Layout.scaled(60))
+                .padding(.top, Theme.Layout.startButtonHeight)
 
             Spacer()
 
@@ -146,17 +146,17 @@ struct LiveRunView: View {
                         .shadow(color: Theme.Colors.neonCyan.opacity(0.5), radius: 16)
                 }
             }
-            .padding(.bottom, Theme.Layout.scaled(60))
+            .padding(.bottom, Theme.Layout.startButtonHeight)
         }
     }
 
     private func metricBox(label: String, value: String, unit: String, color: Color) -> some View {
-        VStack(spacing: Theme.Layout.scaled(6)) {
+        VStack(spacing: Theme.Layout.spacingIconText) {
             Text(label)
                 .font(Theme.Fonts.caption(Theme.FontSize.caption))
                 .foregroundColor(Theme.Colors.textSecondary)
 
-            HStack(alignment: .lastTextBaseline, spacing: Theme.Layout.scaled(2)) {
+            HStack(alignment: .lastTextBaseline, spacing: Theme.Layout.spacingXXS) {
                 Text(value)
                     .font(Theme.Fonts.metric(Theme.FontSize.metricLarge))
                     .foregroundColor(Theme.Colors.textPrimary)

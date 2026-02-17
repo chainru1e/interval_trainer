@@ -16,11 +16,11 @@ struct LoginView: View {
             backgroundOrbs
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: Theme.Layout.isCompactHeight ? Theme.Layout.spacingL : Theme.Layout.spacingHuge) {
-                    Spacer(minLength: Theme.Layout.isCompactHeight ? Theme.Layout.spacingM : Theme.Layout.spacingXXL)
+                VStack(spacing: Theme.Layout.spacingHuge) {
+                    Spacer(minLength: Theme.Layout.spacingXXL)
 
                     // Logo & Title
-                    VStack(spacing: Theme.Layout.isCompactHeight ? Theme.Layout.spacingS : Theme.Layout.spacingL) {
+                    VStack(spacing: Theme.Layout.spacingL) {
                         ZStack {
                             Circle()
                                 .fill(Theme.Colors.neonOrange.opacity(0.15))
@@ -31,12 +31,12 @@ struct LoginView: View {
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: Theme.Layout.logoSize, height: Theme.Layout.logoSize)
-                                .clipShape(RoundedRectangle(cornerRadius: 28))
+                                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.xlarge))
                         }
                         .scaleEffect(animateGlow ? 1.05 : 1.0)
 
                         Text("HIIT")
-                            .font(Theme.Fonts.hero(Theme.Layout.isCompactHeight ? Theme.FontSize.title : Theme.FontSize.hero))
+                            .font(Theme.Fonts.hero())
                             .foregroundColor(Theme.Colors.textPrimary)
                             .shadow(color: Theme.Colors.neonOrange.opacity(0.5), radius: 20)
 
@@ -57,109 +57,109 @@ struct LoginView: View {
                     .offset(y: animateTitle ? 0 : 30)
                     .opacity(animateTitle ? 1 : 0)
 
-                    Spacer(minLength: Theme.Layout.isCompactHeight ? Theme.Layout.spacingS : Theme.Layout.spacingXL)
+                    Spacer(minLength: Theme.Layout.spacingXL)
 
                     // Login Buttons
                     VStack(spacing: Theme.Layout.spacingM) {
-                    if authManager.isLoading {
-                        ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                            .scaleEffect(1.2)
-                            .frame(height: Theme.Layout.buttonHeightLarge)
-                    } else {
-                        // Apple Sign In Button
-                        SignInWithAppleButton(.signIn) { request in
-                            request.requestedScopes = [.fullName, .email]
-                        } onCompletion: { _ in }
-                            .signInWithAppleButtonStyle(.white)
-                            .frame(height: Theme.Layout.buttonHeight)
-                            .cornerRadius(Theme.Radius.xlarge)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: Theme.Radius.xlarge)
-                                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
-                            )
-                            .onTapGesture {
-                                authManager.signInWithApple()
+                        if authManager.isLoading {
+                            ProgressView()
+                                .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                                .scaleEffect(1.2)
+                                .frame(height: Theme.Layout.buttonHeightLarge)
+                        } else {
+                            // Apple Sign In Button
+                            SignInWithAppleButton(.signIn) { request in
+                                request.requestedScopes = [.fullName, .email]
+                            } onCompletion: { _ in }
+                                .signInWithAppleButtonStyle(.white)
+                                .frame(height: Theme.Layout.buttonHeight)
+                                .cornerRadius(Theme.Radius.xlarge)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: Theme.Radius.xlarge)
+                                        .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                                )
+                                .onTapGesture {
+                                    authManager.signInWithApple()
+                                }
+
+                            // 카카오 로그인
+                            socialLoginButton(
+                                title: "카카오로 시작하기",
+                                iconName: "message.fill",
+                                bgColor: Color(red: 254/255, green: 229/255, blue: 0/255),
+                                textColor: Color(red: 25/255, green: 25/255, blue: 25/255)
+                            ) {
+                                // TODO: 카카오 SDK 로그인 → accessToken 받은 후 호출
+                                // authManager.signInWithSocialProvider(provider: "KAKAO", accessToken: token)
                             }
 
-                        // 카카오 로그인
-                        socialLoginButton(
-                            title: "카카오로 시작하기",
-                            iconName: "message.fill",
-                            bgColor: Color(red: 254/255, green: 229/255, blue: 0/255),
-                            textColor: Color(red: 25/255, green: 25/255, blue: 25/255)
-                        ) {
-                            // TODO: 카카오 SDK 로그인 → accessToken 받은 후 호출
-                            // authManager.signInWithSocialProvider(provider: "KAKAO", accessToken: token)
+                            // 네이버 로그인
+                            socialLoginButton(
+                                title: "네이버로 시작하기",
+                                iconName: "n.circle.fill",
+                                bgColor: Color(red: 3/255, green: 199/255, blue: 90/255),
+                                textColor: .white
+                            ) {
+                                // TODO: 네이버 SDK 로그인 → accessToken 받은 후 호출
+                                // authManager.signInWithSocialProvider(provider: "NAVER", accessToken: token)
+                            }
+
+                            // 구글 로그인
+                            socialLoginButton(
+                                title: "Google로 시작하기",
+                                iconName: "g.circle.fill",
+                                bgColor: .white,
+                                textColor: Color(red: 60/255, green: 60/255, blue: 60/255)
+                            ) {
+                                // TODO: Google SDK 로그인 → idToken 받은 후 호출
+                                // authManager.signInWithSocialProvider(provider: "GOOGLE", accessToken: token)
+                            }
+
+                            // 구분선
+                            HStack {
+                                Rectangle().fill(Color.white.opacity(0.15)).frame(height: 1)
+                                Text("또는")
+                                    .font(Theme.Fonts.caption())
+                                    .foregroundColor(Theme.Colors.textTertiary)
+                                Rectangle().fill(Color.white.opacity(0.15)).frame(height: 1)
+                            }
+                            .padding(.vertical, Theme.Layout.spacingXS)
+
+                            // 게스트 로그인 버튼
+                            Button {
+                                authManager.signInAsGuest()
+                            } label: {
+                                HStack(spacing: Theme.Layout.spacingS) {
+                                    Image(systemName: "person.fill")
+                                        .font(.system(size: Theme.FontSize.subtitle))
+                                    Text("게스트로 시작하기")
+                                        .font(Theme.Fonts.subtitle(Theme.FontSize.body))
+                                }
+                                .foregroundColor(Theme.Colors.textSecondary)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: Theme.Layout.guestButtonHeight)
+                                .background(
+                                    RoundedRectangle(cornerRadius: Theme.Radius.xlarge)
+                                        .fill(Color.white.opacity(0.08))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: Theme.Radius.xlarge)
+                                                .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                                        )
+                                )
+                            }
                         }
 
-                        // 네이버 로그인
-                        socialLoginButton(
-                            title: "네이버로 시작하기",
-                            iconName: "n.circle.fill",
-                            bgColor: Color(red: 3/255, green: 199/255, blue: 90/255),
-                            textColor: .white
-                        ) {
-                            // TODO: 네이버 SDK 로그인 → accessToken 받은 후 호출
-                            // authManager.signInWithSocialProvider(provider: "NAVER", accessToken: token)
-                        }
-
-                        // 구글 로그인
-                        socialLoginButton(
-                            title: "Google로 시작하기",
-                            iconName: "g.circle.fill",
-                            bgColor: .white,
-                            textColor: Color(red: 60/255, green: 60/255, blue: 60/255)
-                        ) {
-                            // TODO: Google SDK 로그인 → idToken 받은 후 호출
-                            // authManager.signInWithSocialProvider(provider: "GOOGLE", accessToken: token)
-                        }
-
-                        // 구분선
-                        HStack {
-                            Rectangle().fill(Color.white.opacity(0.15)).frame(height: 1)
-                            Text("또는")
+                        if let error = authManager.errorMessage {
+                            Text(error)
                                 .font(Theme.Fonts.caption())
-                                .foregroundColor(Theme.Colors.textTertiary)
-                            Rectangle().fill(Color.white.opacity(0.15)).frame(height: 1)
-                        }
-                        .padding(.vertical, Theme.Layout.scaled(4))
-
-                        // 게스트 로그인 버튼
-                        Button {
-                            authManager.signInAsGuest()
-                        } label: {
-                            HStack(spacing: Theme.Layout.scaled(10)) {
-                                Image(systemName: "person.fill")
-                                    .font(.system(size: Theme.FontSize.subtitle))
-                                Text("게스트로 시작하기")
-                                    .font(Theme.Fonts.subtitle(Theme.FontSize.body))
-                            }
-                            .foregroundColor(Theme.Colors.textSecondary)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: Theme.Layout.scaled(48))
-                            .background(
-                                RoundedRectangle(cornerRadius: Theme.Radius.xlarge)
-                                    .fill(Color.white.opacity(0.08))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: Theme.Radius.xlarge)
-                                            .stroke(Color.white.opacity(0.12), lineWidth: 1)
-                                    )
-                            )
+                                .foregroundColor(Theme.Colors.error)
+                                .multilineTextAlignment(.center)
                         }
                     }
-
-                    if let error = authManager.errorMessage {
-                        Text(error)
-                            .font(Theme.Fonts.caption())
-                            .foregroundColor(Theme.Colors.error)
-                            .multilineTextAlignment(.center)
-                    }
+                    .padding(.horizontal, Theme.Layout.paddingHLarge)
+                    .padding(.bottom, Theme.Layout.spacingHuge)
                 }
-                .padding(.horizontal, Theme.Layout.paddingHLarge)
-                .padding(.bottom, Theme.Layout.isCompactHeight ? Theme.Layout.spacingL : Theme.Layout.scaled(50))
-                }
-                .frame(minHeight: Theme.Layout.screenHeight - 100)
+                .frame(minHeight: Theme.Layout.screenHeight - Theme.Layout.scaled(100))
             }
         }
         .onAppear {
@@ -177,19 +177,19 @@ struct LoginView: View {
         ZStack {
             Circle()
                 .fill(Theme.Colors.neonOrange.opacity(0.08))
-                .frame(width: Theme.Layout.scaled(300), height: Theme.Layout.scaled(300))
+                .frame(width: Theme.Layout.orbLarge, height: Theme.Layout.orbLarge)
                 .blur(radius: 80)
                 .offset(x: Theme.Layout.scaled(-80), y: Theme.Layout.scaled(-200))
 
             Circle()
                 .fill(Theme.Colors.neonPurple.opacity(0.06))
-                .frame(width: Theme.Layout.scaled(250), height: Theme.Layout.scaled(250))
+                .frame(width: Theme.Layout.orbMedium, height: Theme.Layout.orbMedium)
                 .blur(radius: 60)
                 .offset(x: Theme.Layout.scaled(100), y: Theme.Layout.scaled(100))
 
             Circle()
                 .fill(Theme.Colors.neonCyan.opacity(0.05))
-                .frame(width: Theme.Layout.scaled(200), height: Theme.Layout.scaled(200))
+                .frame(width: Theme.Layout.orbSmall, height: Theme.Layout.orbSmall)
                 .blur(radius: 50)
                 .offset(x: Theme.Layout.scaled(-60), y: Theme.Layout.scaled(300))
         }
@@ -197,7 +197,7 @@ struct LoginView: View {
 
     private func socialLoginButton(title: String, iconName: String, bgColor: Color, textColor: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: Theme.Layout.scaled(10)) {
+            HStack(spacing: Theme.Layout.spacingS) {
                 Image(systemName: iconName)
                     .font(.system(size: Theme.FontSize.subtitle, weight: .semibold))
                 Text(title)
@@ -214,7 +214,7 @@ struct LoginView: View {
     }
 
     private func featureRow(icon: String, text: String, color: Color) -> some View {
-        HStack(spacing: Theme.Layout.scaled(14)) {
+        HStack(spacing: Theme.Layout.spacingCardInner) {
             Image(systemName: icon)
                 .font(.system(size: Theme.FontSize.subtitle))
                 .foregroundColor(color)

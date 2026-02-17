@@ -125,7 +125,7 @@ struct IntervalRunningView: View {
                 ZStack {
                     Circle()
                         .fill(Theme.Colors.neonOrange.opacity(0.1))
-                        .frame(width: Theme.Layout.scaled(120), height: Theme.Layout.scaled(120))
+                        .frame(width: Theme.Layout.preStartCircle, height: Theme.Layout.preStartCircle)
                         .blur(radius: 20)
 
                     Image(systemName: "flame.fill")
@@ -165,12 +165,12 @@ struct IntervalRunningView: View {
             } label: {
                 HStack(spacing: Theme.Layout.scaled(10)) {
                     Image(systemName: "play.fill")
-                        .font(.system(size: Theme.Layout.scaled(22)))
+                        .font(.system(size: Theme.FontSize.metricSmall))
                     Text("시작")
                         .font(Theme.Fonts.subtitle(Theme.FontSize.metricSmall))
                 }
                 .foregroundColor(.white)
-                .frame(width: Theme.Layout.scaled(200), height: Theme.Layout.scaled(60))
+                .frame(width: Theme.Layout.startButtonWidth, height: Theme.Layout.startButtonHeight)
                 .background(Theme.Gradients.fireGradient)
                 .clipShape(Capsule())
                 .shadow(color: Theme.Colors.neonOrange.opacity(0.5), radius: 20, y: 4)
@@ -237,7 +237,7 @@ struct IntervalRunningView: View {
                         .font(Theme.Fonts.metricSmall(Theme.FontSize.subtitle))
                         .foregroundColor(Theme.Colors.textPrimary)
                     Text("bpm")
-                        .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                        .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
 
@@ -301,7 +301,7 @@ struct IntervalRunningView: View {
             ZStack(alignment: .leading) {
                 RoundedRectangle(cornerRadius: 4)
                     .fill(Theme.Colors.surfaceLight)
-                    .frame(height: 6)
+                    .frame(height: Theme.Layout.progressBarHeight)
 
                 RoundedRectangle(cornerRadius: 4)
                     .fill(currentPhase.color)
@@ -310,12 +310,12 @@ struct IntervalRunningView: View {
                             geo.size.width * CGFloat(locationManager.currentLapDistance / Double(config.sprintDistance)),
                             geo.size.width
                         ),
-                        height: 6
+                        height: Theme.Layout.progressBarHeight
                     )
                     .animation(Theme.Animation.smooth, value: locationManager.currentLapDistance)
             }
         }
-        .frame(height: 6)
+        .frame(height: Theme.Layout.progressBarHeight)
     }
 
     // MARK: - Metrics Grid
@@ -324,7 +324,7 @@ struct IntervalRunningView: View {
         LazyVGrid(columns: [
             GridItem(.flexible()),
             GridItem(.flexible())
-        ], spacing: Theme.Layout.scaled(14)) {
+        ], spacing: Theme.Layout.spacingCardInner) {
             metricCell(
                 label: "페이스",
                 value: formatPace(locationManager.currentPace),
@@ -353,12 +353,12 @@ struct IntervalRunningView: View {
     }
 
     private func metricCell(label: String, value: String, unit: String, color: Color) -> some View {
-        VStack(spacing: Theme.Layout.scaled(6)) {
+        VStack(spacing: Theme.Layout.spacingIconText) {
             Text(label)
                 .font(Theme.Fonts.caption(Theme.FontSize.caption))
                 .foregroundColor(Theme.Colors.textSecondary)
 
-            HStack(alignment: .lastTextBaseline, spacing: Theme.Layout.scaled(2)) {
+            HStack(alignment: .lastTextBaseline, spacing: Theme.Layout.spacingXXS) {
                 Text(value)
                     .font(Theme.Fonts.metric(Theme.Layout.scaled(30)))
                     .foregroundColor(Theme.Colors.textPrimary)
@@ -366,12 +366,12 @@ struct IntervalRunningView: View {
                     .monospacedDigit()
 
                 Text(unit)
-                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                    .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, Theme.Layout.scaled(14))
+        .padding(.vertical, Theme.Layout.spacingCardInner)
         .glassBackground()
     }
 
@@ -388,7 +388,7 @@ struct IntervalRunningView: View {
     }
 
     private var activeControls: some View {
-        HStack(spacing: Theme.Layout.scaled(36)) {
+        HStack(spacing: Theme.Layout.controlSpacing) {
             // Lap Record
             Button {
                 recordLap()
@@ -419,13 +419,13 @@ struct IntervalRunningView: View {
     }
 
     private var pausedControls: some View {
-        HStack(spacing: Theme.Layout.scaled(36)) {
+        HStack(spacing: Theme.Layout.controlSpacing) {
             // Delete
             Button {
                 showDeleteConfirm = true
             } label: {
                 Image(systemName: "trash.fill")
-                    .font(.system(size: Theme.Layout.scaled(22)))
+                    .font(.system(size: Theme.FontSize.metricSmall))
                     .foregroundColor(Theme.Colors.neonRed)
                     .frame(width: Theme.Layout.controlButtonSmall, height: Theme.Layout.controlButtonSmall)
                     .background(Theme.Colors.neonRed.opacity(0.15))
@@ -467,9 +467,9 @@ struct IntervalRunningView: View {
             } label: {
                 VStack(spacing: Theme.Layout.spacingXS) {
                     Image(systemName: "stop.fill")
-                        .font(.system(size: Theme.Layout.scaled(22)))
+                        .font(.system(size: Theme.FontSize.metricSmall))
                     Text("종료")
-                        .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                        .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                 }
                 .foregroundColor(Theme.Colors.neonYellow)
                 .frame(width: Theme.Layout.controlButtonSmall, height: Theme.Layout.controlButtonSmall)
@@ -495,7 +495,7 @@ struct IntervalRunningView: View {
             Spacer()
         }
         .padding(.horizontal, Theme.Layout.paddingH)
-        .padding(.vertical, Theme.Layout.scaled(14))
+        .padding(.vertical, Theme.Layout.spacingCardInner)
         .background(
             RoundedRectangle(cornerRadius: Theme.Radius.large)
                 .fill(lapBannerColor.opacity(0.85))

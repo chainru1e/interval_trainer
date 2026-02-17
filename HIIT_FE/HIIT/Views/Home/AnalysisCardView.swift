@@ -21,13 +21,13 @@ struct AnalysisCardView: View {
             }
 
             if let value = value {
-                HStack(alignment: .lastTextBaseline, spacing: 4) {
+                HStack(alignment: .lastTextBaseline, spacing: Theme.Layout.spacingXS) {
                     Text(value)
                         .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                         .foregroundColor(Theme.Colors.textPrimary)
 
                     Text(unit)
-                        .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                        .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
             } else {
@@ -38,17 +38,17 @@ struct AnalysisCardView: View {
 
             if let grade = grade {
                 Text(grade)
-                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                    .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                     .foregroundColor(color)
                     .padding(.horizontal, Theme.Layout.spacingS)
-                    .padding(.vertical, 3)
+                    .padding(.vertical, Theme.Layout.scaled(3))
                     .background(
                         Capsule()
                             .fill(color.opacity(0.15))
                     )
             } else {
                 Text("분석 대기중")
-                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                    .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                     .foregroundColor(Theme.Colors.textTertiary)
             }
         }

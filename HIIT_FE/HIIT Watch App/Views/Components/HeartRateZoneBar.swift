@@ -21,16 +21,16 @@ struct HeartRateZoneBar: View {
     ]
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: WatchTheme.Layout.spacingS) {
             // Zone 막대
-            HStack(spacing: 2) {
+            HStack(spacing: WatchTheme.Layout.scaled(2)) {
                 ForEach(zones.indices, id: \.self) { index in
                     let zone = zones[index]
                     let isActive = isInZone(zone.range)
 
                     RoundedRectangle(cornerRadius: 2)
                         .fill(zone.color)
-                        .frame(height: isActive ? 20 : 12)
+                        .frame(height: isActive ? WatchTheme.Layout.spacingXXL : WatchTheme.Layout.spacingL)
                         .opacity(isActive ? 1.0 : 0.3)
                         .shadow(color: isActive ? zone.color.opacity(0.5) : .clear, radius: 3)
                 }
@@ -38,10 +38,10 @@ struct HeartRateZoneBar: View {
             .animation(.easeInOut(duration: 0.3), value: currentHeartRate)
 
             // Zone 레이블
-            HStack(spacing: 2) {
+            HStack(spacing: WatchTheme.Layout.scaled(2)) {
                 ForEach(zones.indices, id: \.self) { index in
                     Text(zones[index].name)
-                        .font(.system(size: 8, weight: .medium))
+                        .font(.system(size: WatchTheme.FontSize.zoneLabel, weight: .medium))
                         .foregroundColor(WatchTheme.Colors.textTertiary)
                         .frame(maxWidth: .infinity)
                 }
@@ -60,7 +60,7 @@ struct HeartRateZoneBar: View {
 
 // MARK: - Preview
 #Preview {
-    VStack(spacing: 20) {
+    VStack(spacing: WatchTheme.Layout.spacingXXL) {
         HeartRateZoneBar(currentHeartRate: 120)
         HeartRateZoneBar(currentHeartRate: 150)
         HeartRateZoneBar(currentHeartRate: 180)

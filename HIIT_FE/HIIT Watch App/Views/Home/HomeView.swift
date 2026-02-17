@@ -27,7 +27,7 @@ struct HomeView: View {
                     ScrollView {
                         VStack(spacing: h * 0.03) {
                             // 앱 제목
-                            VStack(spacing: 2) {
+                            VStack(spacing: WatchTheme.Layout.scaled(2)) {
                                 Text("HIIT")
                                     .font(.system(size: titleFontSize, weight: .bold, design: .rounded))
                                     .foregroundColor(WatchTheme.Colors.neonOrange)
@@ -56,7 +56,7 @@ struct HomeView: View {
                             // 구분선
                             Divider()
                                 .background(WatchTheme.Colors.surfaceLight)
-                                .padding(.vertical, 4)
+                                .padding(.vertical, WatchTheme.Layout.spacingS)
 
                             // 자동 랩 설정
                             AutoLapSettingRow(
@@ -89,7 +89,7 @@ struct AutoLapSettingRow: View {
     }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: WatchTheme.Layout.spacingM) {
             // 자동 랩 On/Off
             HStack {
                 Image(systemName: "flag.checkered")
@@ -106,7 +106,7 @@ struct AutoLapSettingRow: View {
                     .labelsHidden()
                     .tint(WatchTheme.Colors.neonPurple)
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, WatchTheme.Layout.spacingL)
             .frame(height: height * 0.6)
             .watchGlass()
 
@@ -128,7 +128,7 @@ struct AutoLapSettingRow: View {
                             .font(.system(size: fontSize * 0.6))
                             .foregroundColor(WatchTheme.Colors.textTertiary)
                     }
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, WatchTheme.Layout.spacingL)
                     .frame(height: height * 0.55)
                     .background(
                         RoundedRectangle(cornerRadius: WatchTheme.Radius.medium)
@@ -151,7 +151,7 @@ struct AutoLapDistancePickerView: View {
         ZStack {
             WatchTheme.Colors.background.ignoresSafeArea()
 
-            VStack(spacing: 12) {
+            VStack(spacing: WatchTheme.Layout.spacingL) {
                 Text("자동 랩 거리")
                     .font(WatchTheme.Fonts.subtitle())
                     .foregroundColor(WatchTheme.Colors.neonPurple)
@@ -166,7 +166,7 @@ struct AutoLapDistancePickerView: View {
                         Text(distanceString(dist)).tag(dist)
                     }
                 }
-                .frame(height: 80)
+                .frame(height: WatchTheme.Layout.pickerHeight)
 
                 Button {
                     settings.saveAutoLapDistance(selected)
@@ -177,9 +177,9 @@ struct AutoLapDistancePickerView: View {
                         .font(WatchTheme.Fonts.subtitle())
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, WatchTheme.Layout.paddingH)
                         .background(
-                            RoundedRectangle(cornerRadius: 20)
+                            RoundedRectangle(cornerRadius: WatchTheme.Layout.cornerRadiusLarge)
                                 .fill(WatchTheme.Colors.neonPurple)
                         )
                 }

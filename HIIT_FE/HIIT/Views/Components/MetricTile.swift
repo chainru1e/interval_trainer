@@ -8,7 +8,7 @@ struct MetricTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Layout.scaled(10)) {
-            HStack(spacing: Theme.Layout.scaled(6)) {
+            HStack(spacing: Theme.Layout.spacingIconText) {
                 Image(systemName: icon)
                     .font(.system(size: Theme.FontSize.captionLarge))
                     .foregroundColor(color)

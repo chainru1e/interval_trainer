@@ -18,12 +18,12 @@ struct PermissionRequestView: View {
             WatchTheme.Colors.background.ignoresSafeArea()
 
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: WatchTheme.Layout.spacingXXL) {
                     Spacer()
 
                     // 아이콘
                     Image(systemName: "heart.circle.fill")
-                        .font(.system(size: 60))
+                        .font(.system(size: WatchTheme.FontSize.permissionIcon))
                         .foregroundColor(WatchTheme.Colors.neonRed)
                         .shadow(color: WatchTheme.Colors.neonRed.opacity(0.4), radius: 8)
 
@@ -33,7 +33,7 @@ struct PermissionRequestView: View {
                         .foregroundColor(WatchTheme.Colors.textPrimary)
 
                     // 설명
-                    VStack(spacing: 12) {
+                    VStack(spacing: WatchTheme.Layout.spacingL) {
                         PermissionRow(
                             icon: "heart.fill",
                             title: "심박수",
@@ -66,17 +66,17 @@ struct PermissionRequestView: View {
                             ProgressView()
                                 .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
+                                .padding(.vertical, WatchTheme.Layout.paddingV)
                         } else {
                             Text("허용")
-                                .font(WatchTheme.Fonts.subtitle(16))
+                                .font(WatchTheme.Fonts.subtitle(WatchTheme.FontSize.controlIcon))
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
+                                .padding(.vertical, WatchTheme.Layout.paddingV)
                         }
                     }
                     .background(
-                        RoundedRectangle(cornerRadius: 25)
+                        RoundedRectangle(cornerRadius: WatchTheme.Layout.cornerRadiusButton)
                             .fill(
                                 LinearGradient(
                                     colors: [WatchTheme.Colors.neonOrange, WatchTheme.Colors.neonOrange.opacity(0.7)],
@@ -96,7 +96,7 @@ struct PermissionRequestView: View {
                             .foregroundColor(WatchTheme.Colors.textTertiary)
                     }
                     .buttonStyle(.plain)
-                    .padding(.bottom, 10)
+                    .padding(.bottom, WatchTheme.Layout.paddingH)
                 }
                 .padding()
             }
@@ -129,14 +129,14 @@ struct PermissionRow: View {
     let color: Color
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: WatchTheme.Layout.spacingL) {
             Image(systemName: icon)
-                .font(.system(size: 20))
+                .font(.system(size: WatchTheme.FontSize.permissionRowIcon))
                 .foregroundColor(color)
                 .shadow(color: color.opacity(0.4), radius: 3)
-                .frame(width: 30)
+                .frame(width: WatchTheme.Layout.iconFrameSmall)
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: WatchTheme.Layout.scaled(2)) {
                 Text(title)
                     .font(WatchTheme.Fonts.subtitle())
                     .foregroundColor(WatchTheme.Colors.textPrimary)

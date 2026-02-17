@@ -20,17 +20,17 @@ struct WorkoutSummaryView: View {
             WatchTheme.Colors.background.ignoresSafeArea()
 
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: WatchTheme.Layout.spacingXXL) {
                     // 제목
                     Text("운동 완료!")
-                        .font(WatchTheme.Fonts.title(24))
+                        .font(WatchTheme.Fonts.title(WatchTheme.FontSize.summaryTitle))
                         .foregroundColor(WatchTheme.Colors.neonGreen)
                         .shadow(color: WatchTheme.Colors.neonGreen.opacity(0.4), radius: 8)
 
                     Divider().background(WatchTheme.Colors.surfaceLight)
 
                     // 메인 통계
-                    VStack(spacing: 16) {
+                    VStack(spacing: WatchTheme.Layout.spacingXL) {
                         SummaryMetric(
                             icon: "figure.run",
                             title: "거리",
@@ -88,7 +88,7 @@ struct WorkoutSummaryView: View {
                     if let config = workoutData.intervalConfig {
                         Divider().background(WatchTheme.Colors.surfaceLight)
 
-                        VStack(spacing: 12) {
+                        VStack(spacing: WatchTheme.Layout.spacingL) {
                             Text("인터벌 정보")
                                 .font(WatchTheme.Fonts.subtitle())
                                 .foregroundColor(WatchTheme.Colors.textSecondary)
@@ -115,7 +115,7 @@ struct WorkoutSummaryView: View {
 
                             Divider()
                                 .background(WatchTheme.Colors.surfaceLight)
-                                .padding(.vertical, 4)
+                                .padding(.vertical, WatchTheme.Layout.spacingS)
 
                             HStack {
                                 Text("질주 목표 페이스")
@@ -145,19 +145,19 @@ struct WorkoutSummaryView: View {
                     if let _ = workoutData.intervalConfig, !workoutData.laps.isEmpty {
                         Divider().background(WatchTheme.Colors.surfaceLight)
 
-                        VStack(spacing: 12) {
+                        VStack(spacing: WatchTheme.Layout.spacingL) {
                             Text("랩 기록")
                                 .font(WatchTheme.Fonts.subtitle())
                                 .foregroundColor(WatchTheme.Colors.textSecondary)
 
                             ScrollView {
-                                VStack(spacing: 8) {
+                                VStack(spacing: WatchTheme.Layout.spacingM) {
                                     ForEach(workoutData.laps) { lap in
                                         LapRow(lap: lap)
                                     }
                                 }
                             }
-                            .frame(maxHeight: 150)
+                            .frame(maxHeight: WatchTheme.Layout.summaryMaxHeight)
                         }
                     }
 
@@ -179,17 +179,17 @@ struct WorkoutSummaryView: View {
                         if isSaving {
                             ProgressView()
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
+                                .padding(.vertical, WatchTheme.Layout.paddingV)
                         } else {
                             Text("완료")
-                                .font(WatchTheme.Fonts.subtitle(18))
+                                .font(WatchTheme.Fonts.subtitle(WatchTheme.FontSize.summaryButton))
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
+                                .padding(.vertical, WatchTheme.Layout.paddingV)
                         }
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(WatchTheme.Colors.neonGreen)
-                    .padding(.top, 16)
+                    .padding(.top, WatchTheme.Layout.spacingXL)
                     .disabled(isSaving)
                 }
                 .padding()
@@ -249,21 +249,21 @@ struct SummaryMetric: View {
     let color: Color
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: WatchTheme.Layout.spacingL) {
             Image(systemName: icon)
-                .font(WatchTheme.Fonts.title(20))
+                .font(WatchTheme.Fonts.title(WatchTheme.FontSize.permissionRowIcon))
                 .foregroundColor(color)
                 .shadow(color: color.opacity(0.4), radius: 3)
-                .frame(width: 28)
+                .frame(width: WatchTheme.Layout.iconMedium)
 
             Text(title)
                 .font(WatchTheme.Fonts.body())
                 .foregroundColor(WatchTheme.Colors.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            HStack(spacing: 4) {
+            HStack(spacing: WatchTheme.Layout.spacingS) {
                 Text(value)
-                    .font(WatchTheme.Fonts.subtitle(18))
+                    .font(WatchTheme.Fonts.subtitle(WatchTheme.FontSize.summaryButton))
                     .foregroundColor(color)
 
                 if !unit.isEmpty {
@@ -283,15 +283,15 @@ struct LapRow: View {
     var body: some View {
         HStack {
             Text("#\(lap.number)")
-                .font(WatchTheme.Fonts.body(12))
+                .font(WatchTheme.Fonts.body(WatchTheme.FontSize.lapBody))
                 .foregroundColor(WatchTheme.Colors.neonOrange)
-                .frame(width: 30, alignment: .leading)
+                .frame(width: WatchTheme.Layout.lapRowWidth, alignment: .leading)
 
             if let lapType = lap.lapType {
                 Text(lapType.rawValue)
                     .font(WatchTheme.Fonts.caption())
                     .foregroundColor(lapType == .sprint ? WatchTheme.Colors.neonRed : WatchTheme.Colors.neonCyan)
-                    .padding(.horizontal, 6)
+                    .padding(.horizontal, WatchTheme.Layout.scaled(6))
                     .padding(.vertical, 2)
                     .background(
                         Capsule()
@@ -302,14 +302,14 @@ struct LapRow: View {
             Spacer()
 
             Text(lap.duration.toTimeString(includeHours: false))
-                .font(WatchTheme.Fonts.body(12))
+                .font(WatchTheme.Fonts.body(WatchTheme.FontSize.lapBody))
                 .foregroundColor(WatchTheme.Colors.textPrimary)
 
             Text(lap.averagePace.toPaceString())
-                .font(WatchTheme.Fonts.body(12))
+                .font(WatchTheme.Fonts.body(WatchTheme.FontSize.lapBody))
                 .foregroundColor(WatchTheme.Colors.neonGreen)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, WatchTheme.Layout.spacingS)
     }
 }
 

@@ -5,18 +5,18 @@ struct GoalProgressCard: View {
     @State private var animateProgress = false
 
     var body: some View {
-        VStack(spacing: Theme.Layout.scaled(14)) {
+        VStack(spacing: Theme.Layout.spacingCardInner) {
             // Ring
             ZStack {
                 Circle()
-                    .stroke(Theme.Colors.surfaceLight, lineWidth: 8)
+                    .stroke(Theme.Colors.surfaceLight, lineWidth: Theme.Layout.goalRingWidth)
                     .frame(width: Theme.Layout.goalRingSize, height: Theme.Layout.goalRingSize)
 
                 Circle()
                     .trim(from: 0, to: animateProgress ? goal.progress : 0)
                     .stroke(
                         accentGradient,
-                        style: StrokeStyle(lineWidth: 8, lineCap: .round)
+                        style: StrokeStyle(lineWidth: Theme.Layout.goalRingWidth, lineCap: .round)
                     )
                     .frame(width: Theme.Layout.goalRingSize, height: Theme.Layout.goalRingSize)
                     .rotationEffect(.degrees(-90))
@@ -33,13 +33,13 @@ struct GoalProgressCard: View {
             }
 
             // Info
-            VStack(spacing: 4) {
+            VStack(spacing: Theme.Layout.spacingXS) {
                 Text(goal.goalTypeName)
                     .font(Theme.Fonts.body(Theme.FontSize.captionLarge))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 Text("\(goal.formattedCurrent) / \(goal.formattedTarget)")
-                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                    .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                     .foregroundColor(Theme.Colors.textSecondary)
 
                 Text(goal.isCompleted ? "완료" : "진행중")

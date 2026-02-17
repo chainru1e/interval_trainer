@@ -43,7 +43,7 @@ struct IntervalSetupView: View {
                         isPresented = false
                     }
                 } label: {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Theme.Layout.spacingXS) {
                         Image(systemName: "chevron.left")
                             .font(.system(size: Theme.FontSize.body, weight: .semibold))
                         Text("뒤로")
@@ -61,14 +61,14 @@ struct IntervalSetupView: View {
                 Spacer()
 
                 // Invisible spacer for centering
-                Color.clear.frame(width: Theme.Layout.scaled(60), height: 1)
+                Color.clear.frame(width: Theme.Layout.lapLabelWidth, height: 1)
             }
             .padding(.horizontal, Theme.Layout.paddingH)
             .padding(.top, Theme.Layout.spacingS)
             .padding(.bottom, Theme.Layout.spacingM)
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: Theme.Layout.scaled(14)) {
+                VStack(spacing: Theme.Layout.spacingCardInner) {
                     // Sets
                     settingCard(
                         icon: "repeat",
@@ -89,7 +89,7 @@ struct IntervalSetupView: View {
                             Text("\(config.totalSets)")
                                 .font(Theme.Fonts.metric(Theme.FontSize.metric))
                                 .foregroundColor(Theme.Colors.textPrimary)
-                                .frame(width: Theme.Layout.scaled(60))
+                                .frame(width: Theme.Layout.lapLabelWidth)
 
                             Button {
                                 if config.totalSets < 20 { config.totalSets += 1 }
@@ -113,7 +113,7 @@ struct IntervalSetupView: View {
                         Button {
                             showDistancePicker = true
                         } label: {
-                            HStack(spacing: 4) {
+                            HStack(spacing: Theme.Layout.spacingXS) {
                                 Text("\(config.sprintDistance)")
                                     .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                                     .foregroundColor(Theme.Colors.textPrimary)
@@ -138,12 +138,12 @@ struct IntervalSetupView: View {
                         Button {
                             showSprintPacePicker = true
                         } label: {
-                            HStack(spacing: 4) {
+                            HStack(spacing: Theme.Layout.spacingXS) {
                                 Text(config.sprintPaceString)
                                     .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                                     .foregroundColor(Theme.Colors.neonRed)
                                 Text("/km")
-                                    .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
+                                    .font(Theme.Fonts.caption(Theme.FontSize.captionSmall))
                                     .foregroundColor(Theme.Colors.textTertiary)
                                 Image(systemName: "chevron.down")
                                     .font(.system(size: Theme.FontSize.caption, weight: .semibold))
@@ -163,12 +163,12 @@ struct IntervalSetupView: View {
                         Button {
                             showRecoveryPacePicker = true
                         } label: {
-                            HStack(spacing: 4) {
+                            HStack(spacing: Theme.Layout.spacingXS) {
                                 Text(config.recoveryPaceString)
                                     .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
                                     .foregroundColor(Theme.Colors.neonCyan)
                                 Text("/km")
-                                    .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
+                                    .font(Theme.Fonts.caption(Theme.FontSize.captionSmall))
                                     .foregroundColor(Theme.Colors.textTertiary)
                                 Image(systemName: "chevron.down")
                                     .font(.system(size: Theme.FontSize.caption, weight: .semibold))
@@ -231,12 +231,12 @@ struct IntervalSetupView: View {
                             }
                             .disabled(config.lane <= 1)
 
-                            VStack(spacing: 2) {
+                            VStack(spacing: Theme.Layout.spacingXXS) {
                                 Text("\(config.lane)")
                                     .font(Theme.Fonts.metric(Theme.FontSize.metric))
                                     .foregroundColor(Theme.Colors.textPrimary)
                                 Text("\(config.lapDistance)m/랩")
-                                    .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                                    .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                                     .foregroundColor(Theme.Colors.textTertiary)
                             }
                             .frame(width: Theme.Layout.iconCircleLarge)
@@ -356,9 +356,9 @@ struct IntervalSetupView: View {
     // MARK: - Info Tag
 
     private func infoTag(label: String, value: String, color: Color) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: Theme.Layout.spacingXS) {
             Text(label)
-                .font(Theme.Fonts.caption(Theme.Layout.scaled(11)))
+                .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                 .foregroundColor(Theme.Colors.textTertiary)
             Text(value)
                 .font(Theme.Fonts.metricSmall(Theme.FontSize.body))
@@ -383,7 +383,7 @@ struct IntervalSetupView: View {
                     .padding(.top, Theme.Layout.spacingM)
 
                 Text("질주 거리")
-                    .font(Theme.Fonts.title(Theme.Layout.scaled(22)))
+                    .font(Theme.Fonts.title(Theme.FontSize.metricSmall))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 LazyVGrid(columns: [
@@ -396,7 +396,7 @@ struct IntervalSetupView: View {
                             config.sprintDistance = dist
                             showDistancePicker = false
                         } label: {
-                            VStack(spacing: 4) {
+                            VStack(spacing: Theme.Layout.spacingXS) {
                                 Text("\(dist)")
                                     .font(Theme.Fonts.metric(Theme.FontSize.title))
                                     .foregroundColor(
@@ -405,7 +405,7 @@ struct IntervalSetupView: View {
                                             : Theme.Colors.textPrimary
                                     )
                                 Text("m")
-                                    .font(Theme.Fonts.caption(Theme.Layout.scaled(13)))
+                                    .font(Theme.Fonts.caption(Theme.FontSize.captionSmall))
                                     .foregroundColor(Theme.Colors.textTertiary)
                             }
                             .frame(maxWidth: .infinity)
@@ -428,7 +428,7 @@ struct IntervalSetupView: View {
                 Spacer()
             }
         }
-        .presentationDetents([.height(Theme.Layout.scaled(320))])
+        .presentationDetents([.height(Theme.Layout.sheetHeight)])
         .presentationDragIndicator(.hidden)
     }
 
@@ -448,7 +448,7 @@ struct IntervalSetupView: View {
                 showRecoveryPacePicker = false
             }
         )
-        .presentationDetents([.height(Theme.Layout.scaled(360))])
+        .presentationDetents([.height(Theme.Layout.sheetHeightLarge)])
         .presentationDragIndicator(.hidden)
     }
 }
@@ -476,7 +476,7 @@ struct PacePickerView: View {
                     .padding(.top, Theme.Layout.spacingM)
 
                 Text(title)
-                    .font(Theme.Fonts.title(Theme.Layout.scaled(22)))
+                    .font(Theme.Fonts.title(Theme.FontSize.metricSmall))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 // Picker
@@ -491,7 +491,7 @@ struct PacePickerView: View {
                         }
                     }
                     .pickerStyle(.wheel)
-                    .frame(width: Theme.Layout.scaled(100))
+                    .frame(width: Theme.Layout.pickerWidth)
 
                     Text("'")
                         .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
@@ -507,7 +507,7 @@ struct PacePickerView: View {
                         }
                     }
                     .pickerStyle(.wheel)
-                    .frame(width: Theme.Layout.scaled(100))
+                    .frame(width: Theme.Layout.pickerWidth)
 
                     Text("\"")
                         .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
@@ -516,7 +516,7 @@ struct PacePickerView: View {
                     Text("/km")
                         .font(Theme.Fonts.caption(Theme.FontSize.captionLarge))
                         .foregroundColor(Theme.Colors.textTertiary)
-                        .padding(.leading, 4)
+                        .padding(.leading, Theme.Layout.spacingXS)
                 }
 
                 Button {

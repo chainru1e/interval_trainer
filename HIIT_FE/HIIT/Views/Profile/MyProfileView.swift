@@ -28,7 +28,7 @@ struct MyProfileView: View {
                     // Sign Out
                     signOutButton
 
-                    Spacer(minLength: 40)
+                    Spacer(minLength: Theme.Layout.spacingHuge)
                 }
                 .padding()
             }
@@ -75,9 +75,9 @@ struct MyProfileView: View {
                     Image(systemName: "eye.fill")
                         .font(.system(size: Theme.FontSize.body))
                         .foregroundColor(Theme.Colors.neonGreen)
-                        .frame(width: Theme.Layout.scaled(28))
+                        .frame(width: Theme.Layout.settingIconWidth)
 
-                    VStack(alignment: .leading, spacing: Theme.Layout.scaled(2)) {
+                    VStack(alignment: .leading, spacing: Theme.Layout.spacingXXS) {
                         Text("운동 기록 공개")
                             .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
                             .foregroundColor(Theme.Colors.textPrimary)
@@ -102,7 +102,7 @@ struct MyProfileView: View {
                     }
                 }
                 .padding(.horizontal, Theme.Layout.spacingL)
-                .padding(.vertical, Theme.Layout.scaled(14))
+                .padding(.vertical, Theme.Layout.spacingCardInner)
             }
             .glassBackground()
         }
@@ -122,7 +122,7 @@ struct MyProfileView: View {
                     Image(systemName: "speaker.wave.2.fill")
                         .font(.system(size: Theme.FontSize.body))
                         .foregroundColor(Theme.Colors.neonCyan)
-                        .frame(width: Theme.Layout.scaled(28))
+                        .frame(width: Theme.Layout.settingIconWidth)
 
                     Text("음성 피드백")
                         .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
@@ -135,7 +135,7 @@ struct MyProfileView: View {
                         .labelsHidden()
                 }
                 .padding(.horizontal, Theme.Layout.spacingL)
-                .padding(.vertical, Theme.Layout.scaled(14))
+                .padding(.vertical, Theme.Layout.spacingCardInner)
             }
             .glassBackground()
 
@@ -158,7 +158,7 @@ struct MyProfileView: View {
                     Image(systemName: "globe")
                         .font(.system(size: Theme.FontSize.body))
                         .foregroundColor(Theme.Colors.neonPurple)
-                        .frame(width: Theme.Layout.scaled(28))
+                        .frame(width: Theme.Layout.settingIconWidth)
 
                     Text("음성 언어")
                         .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
@@ -175,7 +175,7 @@ struct MyProfileView: View {
                     .frame(width: Theme.Layout.scaled(200))
                 }
                 .padding(.horizontal, Theme.Layout.spacingL)
-                .padding(.vertical, Theme.Layout.scaled(14))
+                .padding(.vertical, Theme.Layout.spacingCardInner)
             }
             .glassBackground()
 
@@ -210,7 +210,7 @@ struct MyProfileView: View {
             .font(Theme.Fonts.body(Theme.FontSize.bodySmall))
             .foregroundColor(Theme.Colors.neonRed)
             .frame(maxWidth: .infinity)
-            .frame(height: Theme.Layout.scaled(48))
+            .frame(height: Theme.Layout.guestButtonHeight)
             .glassBackground()
         }
     }

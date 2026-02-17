@@ -45,7 +45,7 @@ struct WeeklyChartView: View {
                         AxisValueLabel {
                             if let km = value.as(Double.self) {
                                 Text(String(format: "%.0f", km))
-                                    .font(.caption2)
+                                    .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                                     .foregroundColor(Theme.Colors.textTertiary)
                             }
                         }
@@ -56,7 +56,7 @@ struct WeeklyChartView: View {
                         AxisValueLabel {
                             if let day = value.as(String.self) {
                                 Text(day)
-                                    .font(.caption2)
+                                    .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                                     .foregroundColor(Theme.Colors.textSecondary)
                             }
                         }
@@ -82,7 +82,7 @@ struct WeeklyChartView: View {
                         .frame(height: Theme.Layout.spacingHuge)
 
                     Text(day)
-                        .font(.caption2)
+                        .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                         .foregroundColor(Theme.Colors.textTertiary)
                 }
             }

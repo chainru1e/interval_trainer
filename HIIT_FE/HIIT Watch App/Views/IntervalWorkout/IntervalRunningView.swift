@@ -11,6 +11,7 @@ struct IntervalRunningView: View {
     let config: IntervalConfig
 
     @StateObject private var intervalManager: IntervalWorkoutManager
+    @ObservedObject private var settings = AppSettings.shared
     @Environment(\.dismiss) private var dismiss
     @State private var showingSummary = false
     @State private var showingLapConfirm = false
@@ -187,8 +188,8 @@ struct IntervalRunningView: View {
                         .font(.system(size: titleSize, weight: .semibold))
                         .foregroundColor(WatchTheme.Colors.neonOrange)
 
-                    HStack(spacing: 8) {
-                        HStack(spacing: 2) {
+                    HStack(spacing: WatchTheme.Layout.spacingM) {
+                        HStack(spacing: WatchTheme.Layout.scaled(2)) {
                             Text("질주")
                                 .font(.system(size: smallSize))
                                 .foregroundColor(WatchTheme.Colors.textSecondary)
@@ -197,7 +198,7 @@ struct IntervalRunningView: View {
                                 .foregroundColor(WatchTheme.Colors.neonRed)
                         }
 
-                        HStack(spacing: 2) {
+                        HStack(spacing: WatchTheme.Layout.scaled(2)) {
                             Text("회복")
                                 .font(.system(size: smallSize))
                                 .foregroundColor(WatchTheme.Colors.textSecondary)
@@ -223,12 +224,12 @@ struct IntervalRunningView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, btnPadding)
                             .background(
-                                RoundedRectangle(cornerRadius: 20)
+                                RoundedRectangle(cornerRadius: WatchTheme.Layout.cornerRadiusLarge)
                                     .fill(WatchTheme.Colors.neonOrange)
                             )
                     }
                     .buttonStyle(.plain)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, WatchTheme.Layout.spacingL)
                     .padding(.bottom, h * 0.04)
                 }
                 .frame(width: geo.size.width, height: h)
@@ -236,23 +237,21 @@ struct IntervalRunningView: View {
         }
     }
 
-    // MARK: - 인터벌 전용 운동 화면
+    // MARK: - 인터벌 전용 운동 화면 (반응형 커스텀 데이터 필드)
     private var garminStyleWorkoutView: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
 
-            // 레이아웃 비율
-            let buttonAreaH: CGFloat = WatchTheme.Layout.buttonAreaHeight
-            let hrSectionH: CGFloat = WatchTheme.Layout.hrSectionHeight
-            let bannerH: CGFloat = (intervalManager.isPaceAlert || showLapBanner) ? WatchTheme.Layout.bannerHeight : 0
-            let topSectionH: CGFloat = WatchTheme.Layout.topSectionHeight
-            let availableH = h - buttonAreaH - hrSectionH - bannerH - topSectionH
-            let gridCellH = availableH / 2
+            // 반응형 레이아웃 비율
+            let buttonAreaH = h * 0.27
+            let hrBarH = h * 0.04
+            let bannerH: CGFloat = (intervalManager.isPaceAlert || showLapBanner) ? h * 0.12 : 0
+            let dataAreaH = h - buttonAreaH - hrBarH - bannerH
 
-            let bigFontSize = WatchTheme.FontScale.big(w)
-            let fontSize = WatchTheme.FontScale.medium(w)
-            let labelSize = WatchTheme.FontScale.label(w)
+            // 반응형 배너 폰트
+            let bannerFontSize = w * 0.08
+            let bannerSmallSize = w * 0.065
 
             ZStack {
                 WatchTheme.Colors.background.ignoresSafeArea()
@@ -260,19 +259,19 @@ struct IntervalRunningView: View {
                 VStack(spacing: 0) {
                     // 페이스 알람 배너
                     if intervalManager.isPaceAlert {
-                        HStack(spacing: 4) {
+                        HStack(spacing: w * 0.02) {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.system(size: 12))
+                                .font(.system(size: bannerSmallSize))
                             Text(intervalManager.paceAlertMessage)
-                                .font(.system(size: 14, weight: .bold))
+                                .font(.system(size: bannerFontSize, weight: .bold))
                             Spacer()
                             Text("\(intervalManager.completedSprintLaps)/\(config.totalSets)")
-                                .font(.system(size: 12, weight: .bold))
+                                .font(.system(size: bannerSmallSize, weight: .bold))
                         }
                         .foregroundColor(.black)
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, w * 0.06)
                         .frame(maxWidth: .infinity)
-                        .frame(height: WatchTheme.Layout.bannerHeight)
+                        .frame(height: bannerH)
                         .background(WatchTheme.Colors.neonYellow)
                     }
                     // 랩 배너
@@ -282,108 +281,26 @@ struct IntervalRunningView: View {
                             onClose: closeLapBanner,
                             accentColor: intervalManager.currentPhase == .sprint ? WatchTheme.Colors.neonRed : WatchTheme.Colors.neonCyan
                         )
-                        .frame(height: WatchTheme.Layout.bannerHeight)
+                        .frame(height: bannerH)
                     }
 
-                    // 상단: 현재 랩 거리 (크게) + 타이머 (작게)
-                    VStack(spacing: 2) {
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(String(format: "%.0f", intervalManager.currentLapDistance))
-                                .font(.system(size: bigFontSize, weight: .bold, design: .rounded))
-                                .foregroundColor(intervalManager.currentPhase.color)
-                            Text("/")
-                                .font(.system(size: bigFontSize * 0.6, weight: .medium))
-                                .foregroundColor(WatchTheme.Colors.textTertiary)
-                            Text("\(config.sprintDistance)")
-                                .font(.system(size: bigFontSize * 0.6, weight: .medium, design: .rounded))
-                                .foregroundColor(WatchTheme.Colors.textTertiary)
-                            Text("m")
-                                .font(.system(size: labelSize))
-                                .foregroundColor(WatchTheme.Colors.textTertiary)
-                        }
-
-                        Text(intervalManager.duration.toTimeString(includeHours: false))
-                            .font(.system(size: labelSize + 2, weight: .medium, design: .rounded))
-                            .foregroundColor(WatchTheme.Colors.textSecondary)
-                    }
-                    .frame(height: topSectionH)
-
-                    // 2x2 데이터 그리드
-                    VStack(spacing: 0) {
-                        HStack(spacing: 0) {
-                            GarminDataCell(
-                                label: "PACE",
-                                value: intervalManager.currentPace.toPaceString(),
-                                fontSize: fontSize,
-                                labelSize: labelSize
-                            )
-
-                            Rectangle().fill(WatchTheme.Colors.neonOrange.opacity(0.4)).frame(width: 1)
-
-                            GarminDataCell(
-                                label: "AVG PACE",
-                                value: intervalManager.averagePace.toPaceString(),
-                                fontSize: fontSize,
-                                labelSize: labelSize
-                            )
-                        }
-                        .frame(height: gridCellH)
-
-                        Rectangle().fill(WatchTheme.Colors.neonOrange.opacity(0.4)).frame(height: 1)
-
-                        HStack(spacing: 0) {
-                            GarminDataCell(
-                                label: "DISTANCE",
-                                value: intervalManager.distance.toDistanceString(),
-                                fontSize: fontSize,
-                                labelSize: labelSize
-                            )
-
-                            Rectangle().fill(WatchTheme.Colors.neonOrange.opacity(0.4)).frame(width: 1)
-
-                            // 목표 대비 페이스 차이
-                            VStack(spacing: 1) {
-                                Text("DIFF")
-                                    .font(.system(size: labelSize, weight: .medium))
-                                    .foregroundColor(WatchTheme.Colors.textTertiary)
-
-                                let diff = intervalManager.paceDifferenceSeconds
-                                let diffText = diff == 0 ? "0s" : (diff > 0 ? "+\(diff)s" : "\(diff)s")
-                                let diffColor: Color = diff > 5 ? WatchTheme.Colors.neonRed : (diff < -5 ? WatchTheme.Colors.neonCyan : WatchTheme.Colors.neonGreen)
-
-                                Text(diffText)
-                                    .font(.system(size: fontSize, weight: .bold, design: .rounded))
-                                    .foregroundColor(diffColor)
-                            }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        }
-                        .frame(height: gridCellH)
-                    }
+                    // 커스텀 데이터 필드 영역
+                    AdaptiveDataGrid(
+                        fields: settings.intervalDataFields,
+                        manager: intervalManager,
+                        config: config,
+                        availableWidth: w,
+                        availableHeight: dataAreaH
+                    )
                     .contentShape(Rectangle())
                     .onTapGesture(count: 2) {
                         recordLapWithBanner()
                     }
 
-                    // 심박수 존 바 + 심박수 + 세트 카운터
-                    HStack(spacing: 6) {
-                        HStack(spacing: 2) {
-                            Image(systemName: "heart.fill")
-                                .font(.system(size: 10))
-                                .foregroundColor(WatchTheme.Colors.neonRed)
-                            Text("\(Int(intervalManager.heartRate))")
-                                .font(.system(size: 12, weight: .bold, design: .rounded))
-                                .foregroundColor(WatchTheme.Colors.neonRed)
-                        }
-
-                        HeartRateZoneBar(currentHeartRate: intervalManager.heartRate)
-                            .frame(height: 6)
-
-                        Text("\(intervalManager.completedSprintLaps)/\(config.totalSets)")
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(WatchTheme.Colors.neonOrange)
-                    }
-                    .frame(height: hrSectionH)
-                    .padding(.horizontal, 6)
+                    // 심박수 존 바 (고정, 최소 크기)
+                    HeartRateZoneBar(currentHeartRate: intervalManager.heartRate)
+                        .frame(height: hrBarH)
+                        .padding(.horizontal, w * 0.04)
 
                     Spacer(minLength: 0)
 
@@ -400,12 +317,12 @@ struct IntervalRunningView: View {
     private var controlButtons: some View {
         Group {
             if intervalManager.isRunning {
-                HStack(spacing: 16) {
+                HStack(spacing: WatchTheme.Layout.spacingXL) {
                     Button {
                         recordLapWithBanner()
                     } label: {
                         Image(systemName: "flag.fill")
-                            .font(.system(size: 16))
+                            .font(.system(size: WatchTheme.FontSize.controlIcon))
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(WatchTheme.Colors.neonOrange)
@@ -416,21 +333,21 @@ struct IntervalRunningView: View {
                         HapticHelper.click()
                     } label: {
                         Image(systemName: "pause.fill")
-                            .font(.system(size: 16))
+                            .font(.system(size: WatchTheme.FontSize.controlIcon))
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(WatchTheme.Colors.neonYellow)
                     .frame(width: WatchTheme.Layout.controlButton, height: WatchTheme.Layout.controlButton)
                 }
             } else {
-                HStack(spacing: 16) {
+                HStack(spacing: WatchTheme.Layout.spacingXL) {
                     Button {
                         intervalManager.discardWorkout()
                         HapticHelper.stop()
                         dismiss()
                     } label: {
                         Image(systemName: "trash.fill")
-                            .font(.system(size: 16))
+                            .font(.system(size: WatchTheme.FontSize.controlIcon))
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(WatchTheme.Colors.neonRed)
@@ -463,7 +380,7 @@ struct ResumeButtonView: View {
 
     var body: some View {
         Image(systemName: "play.fill")
-            .font(.system(size: 16))
+            .font(.system(size: WatchTheme.FontSize.controlIcon))
             .foregroundColor(.white)
             .frame(width: WatchTheme.Layout.controlButton, height: WatchTheme.Layout.controlButton)
             .background(isPressed ? WatchTheme.Colors.neonGreen.opacity(0.7) : WatchTheme.Colors.neonGreen)
@@ -512,7 +429,7 @@ struct LapConfirmView: View {
         ZStack {
             WatchTheme.Colors.background.ignoresSafeArea()
 
-            VStack(spacing: 12) {
+            VStack(spacing: WatchTheme.Layout.spacingL) {
                 // 페이즈 표시
                 Text(phase.rawValue)
                     .font(WatchTheme.Fonts.subtitle())
@@ -526,7 +443,7 @@ struct LapConfirmView: View {
                             .foregroundColor(WatchTheme.Colors.textSecondary)
                         Spacer()
                         Text(String(format: "%.0fm", lap.distance))
-                            .font(WatchTheme.Fonts.subtitle(18))
+                            .font(WatchTheme.Fonts.subtitle(WatchTheme.FontSize.summaryButton))
                             .foregroundColor(WatchTheme.Colors.textPrimary)
                     }
 
@@ -537,7 +454,7 @@ struct LapConfirmView: View {
                             .foregroundColor(WatchTheme.Colors.textSecondary)
                         Spacer()
                         Text(lap.duration.toTimeString(includeHours: false))
-                            .font(WatchTheme.Fonts.subtitle(18))
+                            .font(WatchTheme.Fonts.subtitle(WatchTheme.FontSize.summaryButton))
                             .foregroundColor(WatchTheme.Colors.textPrimary)
                     }
 
@@ -548,12 +465,12 @@ struct LapConfirmView: View {
                             .foregroundColor(WatchTheme.Colors.textSecondary)
                         Spacer()
                         Text(lap.averagePace.toPaceString())
-                            .font(WatchTheme.Fonts.subtitle(18))
+                            .font(WatchTheme.Fonts.subtitle(WatchTheme.FontSize.summaryButton))
                             .foregroundColor(phaseColor)
                     }
                 }
 
-                Spacer().frame(height: 8)
+                Spacer().frame(height: WatchTheme.Layout.spacingM)
 
                 // 확인 버튼
                 Button {
@@ -563,9 +480,9 @@ struct LapConfirmView: View {
                         .font(WatchTheme.Fonts.subtitle())
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, WatchTheme.Layout.paddingH)
                         .background(
-                            RoundedRectangle(cornerRadius: 20)
+                            RoundedRectangle(cornerRadius: WatchTheme.Layout.cornerRadiusLarge)
                                 .fill(WatchTheme.Colors.neonOrange)
                         )
                 }

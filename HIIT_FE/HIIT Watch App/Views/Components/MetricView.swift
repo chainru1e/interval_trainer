@@ -27,7 +27,7 @@ struct MetricView: View {
     }
 
     var body: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: WatchTheme.Layout.spacingS) {
             // 제목
             Text(title)
                 .font(WatchTheme.Fonts.caption())
@@ -35,7 +35,7 @@ struct MetricView: View {
                 .textCase(.uppercase)
 
             // 값 + 단위
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: WatchTheme.Layout.spacingS) {
                 Text(value)
                     .font(WatchTheme.Fonts.metricLarge())
                     .foregroundColor(color)
@@ -56,7 +56,7 @@ struct MetricView: View {
 
 // MARK: - Preview
 #Preview {
-    VStack(spacing: 20) {
+    VStack(spacing: WatchTheme.Layout.spacingXXL) {
         MetricView(title: "거리", value: "5.23", unit: "km", color: WatchTheme.Colors.neonCyan)
         MetricView(title: "페이스", value: "5'23\"", color: WatchTheme.Colors.neonGreen)
         MetricView(title: "심박수", value: "145", unit: "bpm", color: WatchTheme.Colors.neonRed)

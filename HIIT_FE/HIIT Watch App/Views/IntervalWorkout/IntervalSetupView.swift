@@ -31,7 +31,7 @@ struct IntervalSetupView: View {
             WatchTheme.Colors.background.ignoresSafeArea()
 
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: WatchTheme.Layout.spacingXXL) {
                     // 제목
                     Text("인터벌")
                         .font(WatchTheme.Fonts.title())
@@ -40,7 +40,7 @@ struct IntervalSetupView: View {
 
                     Divider().background(WatchTheme.Colors.surfaceLight)
 
-                    VStack(spacing: 16) {
+                    VStack(spacing: WatchTheme.Layout.spacingXL) {
                         // 세트 수
                         SetupStepperRow(
                             title: "세트 수",
@@ -114,10 +114,20 @@ struct IntervalSetupView: View {
                             color: WatchTheme.Colors.neonPurple
                         )
 
+                        // 화면 구성 (데이터 필드 커스텀)
+                        NavigationLink(destination: DataFieldSettingsView()) {
+                            SetupDisplayRow(
+                                title: "화면 구성",
+                                value: "\(AppSettings.shared.intervalDataFields.count)개",
+                                color: WatchTheme.Colors.neonCyan
+                            )
+                        }
+                        .buttonStyle(.plain)
+
                         Divider().background(WatchTheme.Colors.surfaceLight)
 
                         // 계산된 정보
-                        VStack(spacing: 12) {
+                        VStack(spacing: WatchTheme.Layout.spacingL) {
                             InfoRow(
                                 title: "랩 거리",
                                 value: "\(config.lapDistance)m",
@@ -141,12 +151,12 @@ struct IntervalSetupView: View {
                     // 시작 버튼
                     NavigationLink(destination: IntervalRunningView(config: config)) {
                         Text("시작하기")
-                            .font(WatchTheme.Fonts.subtitle(18))
+                            .font(WatchTheme.Fonts.subtitle(WatchTheme.FontSize.summaryButton))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
+                            .padding(.vertical, WatchTheme.Layout.paddingV)
                             .background(
-                                RoundedRectangle(cornerRadius: 25)
+                                RoundedRectangle(cornerRadius: WatchTheme.Layout.cornerRadiusButton)
                                     .fill(WatchTheme.Colors.neonOrange)
                             )
                             .shadow(color: WatchTheme.Colors.neonOrange.opacity(0.3), radius: 6)
@@ -184,7 +194,7 @@ struct SetupDisplayRow: View {
                 .shadow(color: color.opacity(0.3), radius: 4)
 
             Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .semibold))
+                .font(.system(size: WatchTheme.FontSize.chevron, weight: .semibold))
                 .foregroundColor(WatchTheme.Colors.textTertiary)
         }
         .padding()
@@ -206,7 +216,7 @@ struct PacePickerView: View {
         ZStack {
             WatchTheme.Colors.background.ignoresSafeArea()
 
-            VStack(spacing: 12) {
+            VStack(spacing: WatchTheme.Layout.spacingL) {
                 Text(title)
                     .font(WatchTheme.Fonts.subtitle())
                     .foregroundColor(color)
@@ -217,7 +227,7 @@ struct PacePickerView: View {
                     .foregroundColor(color)
                     .shadow(color: color.opacity(0.4), radius: 6)
 
-                HStack(spacing: 4) {
+                HStack(spacing: WatchTheme.Layout.spacingS) {
                     // 분 Picker
                     Picker("분", selection: $selectedMinutes) {
                         ForEach(2...10, id: \.self) { m in
@@ -227,7 +237,7 @@ struct PacePickerView: View {
                     .frame(maxWidth: .infinity)
 
                     Text(":")
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.system(size: WatchTheme.FontSize.paceColon, weight: .bold))
                         .foregroundColor(color)
 
                     // 초 Picker
@@ -238,7 +248,7 @@ struct PacePickerView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .frame(height: 80)
+                .frame(height: WatchTheme.Layout.pickerHeight)
 
                 Button {
                     totalSeconds = selectedMinutes * 60 + selectedSeconds
@@ -249,9 +259,9 @@ struct PacePickerView: View {
                         .font(WatchTheme.Fonts.subtitle())
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, WatchTheme.Layout.paddingH)
                         .background(
-                            RoundedRectangle(cornerRadius: 20)
+                            RoundedRectangle(cornerRadius: WatchTheme.Layout.cornerRadiusLarge)
                                 .fill(color)
                         )
                 }
@@ -279,7 +289,7 @@ struct DistancePickerView: View {
         ZStack {
             WatchTheme.Colors.background.ignoresSafeArea()
 
-            VStack(spacing: 12) {
+            VStack(spacing: WatchTheme.Layout.spacingL) {
                 Text("질주 거리")
                     .font(WatchTheme.Fonts.subtitle())
                     .foregroundColor(WatchTheme.Colors.neonOrange)
@@ -294,7 +304,7 @@ struct DistancePickerView: View {
                         Text("\(dist)m").tag(dist)
                     }
                 }
-                .frame(height: 80)
+                .frame(height: WatchTheme.Layout.pickerHeight)
 
                 Button {
                     distance = selected
@@ -305,9 +315,9 @@ struct DistancePickerView: View {
                         .font(WatchTheme.Fonts.subtitle())
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .padding(.vertical, WatchTheme.Layout.paddingH)
                         .background(
-                            RoundedRectangle(cornerRadius: 20)
+                            RoundedRectangle(cornerRadius: WatchTheme.Layout.cornerRadiusLarge)
                                 .fill(WatchTheme.Colors.neonOrange)
                         )
                 }
@@ -331,7 +341,7 @@ struct SetupStepperRow: View {
     let color: Color
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: WatchTheme.Layout.spacingM) {
             HStack {
                 Text(title)
                     .font(WatchTheme.Fonts.body())
@@ -352,7 +362,7 @@ struct SetupStepperRow: View {
                 Text(displayText)
                     .font(WatchTheme.Fonts.metric())
                     .foregroundColor(color)
-                    .frame(width: 100)
+                    .frame(width: WatchTheme.Layout.stepperValueWidth)
                     .minimumScaleFactor(0.6)
                     .shadow(color: color.opacity(0.3), radius: 4)
 
@@ -381,13 +391,13 @@ struct InfoRow: View {
     var body: some View {
         HStack {
             Text(title)
-                .font(.system(size: isLarge ? 16 : 14, weight: .medium))
+                .font(.system(size: isLarge ? WatchTheme.FontSize.infoLarge : WatchTheme.FontSize.infoSmall, weight: .medium))
                 .foregroundColor(WatchTheme.Colors.textSecondary)
 
             Spacer()
 
             Text(value)
-                .font(.system(size: isLarge ? 22 : 18, weight: .bold, design: .rounded))
+                .font(.system(size: isLarge ? WatchTheme.FontSize.infoValueLarge : WatchTheme.FontSize.infoValueSmall, weight: .bold, design: .rounded))
                 .foregroundColor(color)
         }
     }
