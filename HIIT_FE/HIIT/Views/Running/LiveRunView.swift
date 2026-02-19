@@ -4,7 +4,7 @@ struct LiveRunView: View {
     @Binding var isPresented: Bool
     var workoutType: String = "BASIC"
 
-    @StateObject private var locationManager = LocationManager()
+    @StateObject private var workoutManager = iPhoneWorkoutManager()
     private let voiceManager = VoiceFeedbackManager.shared
     @State private var isPaused = false
     @State private var showSummary = false
@@ -16,10 +16,10 @@ struct LiveRunView: View {
 
             if showSummary {
                 RunSummaryView(
-                    distance: locationManager.totalDistance,
-                    duration: locationManager.elapsedTime,
-                    pace: locationManager.averagePace,
-                    calories: locationManager.totalCalories,
+                    distance: workoutManager.totalDistance,
+                    duration: workoutManager.elapsedTime,
+                    pace: workoutManager.averagePace,
+                    calories: workoutManager.totalCalories,
                     workoutType: workoutType,
                     onDismiss: {
                         isPresented = false
@@ -30,21 +30,21 @@ struct LiveRunView: View {
             }
         }
         .onAppear {
-            locationManager.startTracking()
+            workoutManager.startTracking()
             voiceManager.announceWorkoutStart()
             // 5초마다 거리 마일스톤 체크
             milestoneTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in
                 Task { @MainActor in
                     voiceManager.checkDistanceMilestone(
-                        totalDistance: locationManager.totalDistance,
-                        elapsedTime: locationManager.elapsedTime,
-                        averagePace: locationManager.averagePace
+                        totalDistance: workoutManager.totalDistance,
+                        elapsedTime: workoutManager.elapsedTime,
+                        averagePace: workoutManager.averagePace
                     )
                 }
             }
         }
         .onDisappear {
-            locationManager.stopTracking()
+            workoutManager.stopTracking()
             milestoneTimer?.invalidate()
             milestoneTimer = nil
         }
@@ -53,7 +53,7 @@ struct LiveRunView: View {
     private var runningContent: some View {
         VStack(spacing: 0) {
             // Timer
-            Text(formatTime(locationManager.elapsedTime))
+            Text(formatTime(workoutManager.elapsedTime))
                 .font(Theme.Fonts.hero(Theme.FontSize.heroLarge))
                 .foregroundColor(Theme.Colors.textPrimary)
                 .monospacedDigit()
@@ -69,25 +69,25 @@ struct LiveRunView: View {
             ], spacing: Theme.Layout.paddingH) {
                 metricBox(
                     label: "거리",
-                    value: String(format: "%.2f", locationManager.totalDistance / 1000),
+                    value: String(format: "%.2f", workoutManager.totalDistance / 1000),
                     unit: "km",
                     color: Theme.Colors.neonCyan
                 )
                 metricBox(
                     label: "페이스",
-                    value: formatPace(locationManager.currentPace),
+                    value: formatPace(workoutManager.currentPace),
                     unit: "/km",
                     color: Theme.Colors.neonGreen
                 )
                 metricBox(
                     label: "칼로리",
-                    value: String(format: "%.0f", locationManager.totalCalories),
+                    value: String(format: "%.0f", workoutManager.totalCalories),
                     unit: "kcal",
                     color: Theme.Colors.neonOrange
                 )
                 metricBox(
                     label: "평균 페이스",
-                    value: formatPace(locationManager.averagePace),
+                    value: formatPace(workoutManager.averagePace),
                     unit: "/km",
                     color: Theme.Colors.neonPurple
                 )
@@ -100,13 +100,13 @@ struct LiveRunView: View {
             HStack(spacing: Theme.Layout.spacingHuge) {
                 // Stop
                 Button {
-                    locationManager.stopTracking()
+                    workoutManager.stopTracking()
                     milestoneTimer?.invalidate()
                     milestoneTimer = nil
                     voiceManager.announceWorkoutEnd(
-                        totalDistance: locationManager.totalDistance,
-                        totalTime: locationManager.elapsedTime,
-                        averagePace: locationManager.averagePace
+                        totalDistance: workoutManager.totalDistance,
+                        totalTime: workoutManager.elapsedTime,
+                        averagePace: workoutManager.averagePace
                     )
                     withAnimation {
                         showSummary = true
@@ -125,10 +125,10 @@ struct LiveRunView: View {
                 Button {
                     isPaused.toggle()
                     if isPaused {
-                        locationManager.pause()
+                        workoutManager.pause()
                         voiceManager.announcePause()
                     } else {
-                        locationManager.resume()
+                        workoutManager.resume()
                         voiceManager.announceResume()
                     }
                 } label: {

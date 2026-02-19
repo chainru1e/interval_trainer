@@ -41,12 +41,11 @@ struct IntervalRunningView: View {
     @Binding var isPresented: Bool
 
     // MARK: - State
-    @StateObject private var locationManager = LocationManager()
+    @StateObject private var workoutManager = iPhoneWorkoutManager()
     private let voiceManager = VoiceFeedbackManager.shared
     @State private var isStarted = false
     @State private var isPaused = false
     @State private var showSummary = false
-    @State private var currentHeartRate: Int = 0
 
     // Phase tracking
     @State private var currentPhase: IntervalPhase = .sprint
@@ -74,11 +73,11 @@ struct IntervalRunningView: View {
 
             if showSummary {
                 RunSummaryView(
-                    distance: locationManager.totalDistance,
-                    duration: locationManager.elapsedTime,
-                    pace: locationManager.averagePace,
-                    heartRate: currentHeartRate,
-                    calories: locationManager.totalCalories,
+                    distance: workoutManager.totalDistance,
+                    duration: workoutManager.elapsedTime,
+                    pace: workoutManager.averagePace,
+                    heartRate: Int(workoutManager.heartRate),
+                    calories: workoutManager.totalCalories,
                     workoutType: "INTERVAL_TRACK",
                     laps: completedLaps,
                     onDismiss: {
@@ -198,7 +197,7 @@ struct IntervalRunningView: View {
 
             // Current Lap Distance (Hero)
             VStack(spacing: Theme.Layout.spacingXS) {
-                Text(String(format: "%.0f", locationManager.currentLapDistance))
+                Text(String(format: "%.0f", workoutManager.currentLapDistance))
                     .font(Theme.Fonts.hero(Theme.FontSize.heroLarge))
                     .foregroundColor(currentPhase.color)
                     .monospacedDigit()
@@ -233,7 +232,7 @@ struct IntervalRunningView: View {
                     Image(systemName: "heart.fill")
                         .font(.system(size: Theme.FontSize.captionLarge))
                         .foregroundColor(Theme.Colors.neonRed)
-                    Text(currentHeartRate > 0 ? "\(currentHeartRate)" : "--")
+                    Text(workoutManager.heartRate > 0 ? "\(Int(workoutManager.heartRate))" : "--")
                         .font(Theme.Fonts.metricSmall(Theme.FontSize.subtitle))
                         .foregroundColor(Theme.Colors.textPrimary)
                     Text("bpm")
@@ -259,7 +258,7 @@ struct IntervalRunningView: View {
             .padding(.horizontal, Theme.Layout.scaled(28))
 
             // Timer
-            Text(formatTime(locationManager.elapsedTime))
+            Text(formatTime(workoutManager.elapsedTime))
                 .font(Theme.Fonts.metricSmall(Theme.FontSize.body))
                 .foregroundColor(Theme.Colors.textTertiary)
                 .monospacedDigit()
@@ -286,7 +285,7 @@ struct IntervalRunningView: View {
             Spacer()
 
             // Total distance
-            Text(String(format: "%.2fkm", locationManager.totalDistance / 1000))
+            Text(String(format: "%.2fkm", workoutManager.totalDistance / 1000))
                 .font(Theme.Fonts.metricSmall(Theme.FontSize.captionLarge))
                 .foregroundColor(Theme.Colors.textSecondary)
         }
@@ -307,12 +306,12 @@ struct IntervalRunningView: View {
                     .fill(currentPhase.color)
                     .frame(
                         width: min(
-                            geo.size.width * CGFloat(locationManager.currentLapDistance / Double(config.sprintDistance)),
+                            geo.size.width * CGFloat(workoutManager.currentLapDistance / Double(config.sprintDistance)),
                             geo.size.width
                         ),
                         height: Theme.Layout.progressBarHeight
                     )
-                    .animation(Theme.Animation.smooth, value: locationManager.currentLapDistance)
+                    .animation(Theme.Animation.smooth, value: workoutManager.currentLapDistance)
             }
         }
         .frame(height: Theme.Layout.progressBarHeight)
@@ -327,19 +326,19 @@ struct IntervalRunningView: View {
         ], spacing: Theme.Layout.spacingCardInner) {
             metricCell(
                 label: "페이스",
-                value: formatPace(locationManager.currentPace),
+                value: formatPace(workoutManager.currentPace),
                 unit: "/km",
                 color: currentPhase.color
             )
             metricCell(
                 label: "평균 페이스",
-                value: formatPace(locationManager.averagePace),
+                value: formatPace(workoutManager.averagePace),
                 unit: "/km",
                 color: Theme.Colors.neonPurple
             )
             metricCell(
                 label: "총 거리",
-                value: String(format: "%.2f", locationManager.totalDistance / 1000),
+                value: String(format: "%.2f", workoutManager.totalDistance / 1000),
                 unit: "km",
                 color: Theme.Colors.neonGreen
             )
@@ -525,13 +524,13 @@ struct IntervalRunningView: View {
     // MARK: - Tracking Control
 
     private func startTracking() {
-        locationManager.startTracking()
+        workoutManager.startTracking()
         voiceManager.announceIntervalStart(sets: config.totalSets, distance: config.sprintDistance)
         // 자동 랩 + 페이스 알림 체크용 타이머
         autoLapTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
             Task { @MainActor in
                 // Auto-lap check
-                if locationManager.currentLapDistance >= Double(config.sprintDistance) {
+                if workoutManager.currentLapDistance >= Double(config.sprintDistance) {
                     recordLap()
                 }
                 // Pace alert check
@@ -541,24 +540,24 @@ struct IntervalRunningView: View {
     }
 
     private func stopTracking() {
-        locationManager.stopTracking()
+        workoutManager.stopTracking()
         autoLapTimer?.invalidate()
         autoLapTimer = nil
     }
 
     private func pauseTracking() {
-        locationManager.pause()
+        workoutManager.pause()
         voiceManager.announcePause()
         autoLapTimer?.invalidate()
         autoLapTimer = nil
     }
 
     private func resumeTracking() {
-        locationManager.resume()
+        workoutManager.resume()
         voiceManager.announceResume()
         autoLapTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
             Task { @MainActor in
-                if locationManager.currentLapDistance >= Double(config.sprintDistance) {
+                if workoutManager.currentLapDistance >= Double(config.sprintDistance) {
                     recordLap()
                 }
                 checkPaceAlert()
@@ -572,9 +571,9 @@ struct IntervalRunningView: View {
 
     private func recordLap() {
         let lapNumber = completedLaps.count + 1
-        let lapDist = locationManager.currentLapDistance
-        let totalDist = locationManager.totalDistance
-        let elapsed = locationManager.elapsedTime
+        let lapDist = workoutManager.currentLapDistance
+        let totalDist = workoutManager.totalDistance
+        let elapsed = workoutManager.elapsedTime
         let lapDuration = lapDist > 0 && totalDist > 0 ? (lapDist / (totalDist / elapsed)) : 0
         let lapPace = lapDist > 0 ? (lapDuration / 60.0) / (lapDist / 1000.0) : 0
 
@@ -584,7 +583,7 @@ struct IntervalRunningView: View {
             distance: lapDist,
             duration: lapDuration,
             averagePace: lapPace,
-            averageHeartRate: currentHeartRate,
+            averageHeartRate: Int(workoutManager.heartRate),
             lapType: currentPhase.rawValue
         )
 
@@ -616,7 +615,7 @@ struct IntervalRunningView: View {
         }
 
         // Toggle phase
-        locationManager.resetLapDistance()
+        workoutManager.resetLapDistance()
         if currentPhase == .sprint {
             currentPhase = .recovery
             voiceManager.announcePhaseChange(toSprint: false, setNumber: currentSet, totalSets: config.totalSets)
@@ -640,9 +639,9 @@ struct IntervalRunningView: View {
             ? config.sprintPace
             : config.recoveryPace
 
-        guard locationManager.currentPace > 0 else { return }
+        guard workoutManager.currentPace > 0 else { return }
 
-        let diffSeconds = (locationManager.currentPace - targetPace) * 60
+        let diffSeconds = (workoutManager.currentPace - targetPace) * 60
 
         if diffSeconds > Double(config.paceAlertThreshold) {
             paceAlertMessage = "⚠️ 느림 (+\(Int(diffSeconds))초)"
@@ -672,9 +671,9 @@ struct IntervalRunningView: View {
     private func endWorkout() {
         stopTracking()
         voiceManager.announceWorkoutEnd(
-            totalDistance: locationManager.totalDistance,
-            totalTime: locationManager.elapsedTime,
-            averagePace: locationManager.averagePace
+            totalDistance: workoutManager.totalDistance,
+            totalTime: workoutManager.elapsedTime,
+            averagePace: workoutManager.averagePace
         )
         withAnimation(Theme.Animation.springy) {
             showSummary = true
@@ -704,8 +703,8 @@ struct IntervalRunningView: View {
         let targetPace = currentPhase == .sprint
             ? config.sprintPace
             : config.recoveryPace
-        guard locationManager.currentPace > 0 else { return "0" }
-        let diffSec = Int((locationManager.currentPace - targetPace) * 60)
+        guard workoutManager.currentPace > 0 else { return "0" }
+        let diffSec = Int((workoutManager.currentPace - targetPace) * 60)
         if diffSec > 0 {
             return "+\(diffSec)"
         } else {
@@ -717,8 +716,8 @@ struct IntervalRunningView: View {
         let targetPace = currentPhase == .sprint
             ? config.sprintPace
             : config.recoveryPace
-        guard locationManager.currentPace > 0 else { return Theme.Colors.neonGreen }
-        let diffSec = abs((locationManager.currentPace - targetPace) * 60)
+        guard workoutManager.currentPace > 0 else { return Theme.Colors.neonGreen }
+        let diffSec = abs((workoutManager.currentPace - targetPace) * 60)
         if diffSec <= Double(config.paceAlertThreshold) {
             return Theme.Colors.neonGreen
         } else {

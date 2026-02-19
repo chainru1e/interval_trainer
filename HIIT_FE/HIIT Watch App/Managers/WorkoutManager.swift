@@ -400,8 +400,13 @@ extension WorkoutManager: HKLiveWorkoutBuilderDelegate {
                     self.calories = statistics?.sumQuantity()?.doubleValue(for: energyUnit) ?? 0
 
                 case HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning):
-                    // GPS 거리를 사용하므로 여기서는 무시
-                    break
+                    let distanceUnit = HKUnit.meter()
+                    let newDistance = statistics?.sumQuantity()?.doubleValue(for: distanceUnit) ?? 0
+                    if newDistance > self.distance {
+                        self.distance = newDistance
+                        // 자동 랩 체크
+                        self.checkAutoLap()
+                    }
 
                 case HKQuantityType.quantityType(forIdentifier: .stepCount):
                     // 케이던스 계산 (분당 걸음 수)
@@ -443,19 +448,7 @@ extension WorkoutManager: CLLocationManagerDelegate {
             recentLocations.removeFirst()
         }
         
-        // 거리 계산
-        if let last = lastLocation {
-            let additionalDistance = location.distance(from: last)
-
-            // 비현실적인 거리 증가 필터링 (1초에 20m 이상 = 72km/h 이상)
-            if additionalDistance < 20 {
-                distance += additionalDistance
-
-                // 자동 랩 체크
-                checkAutoLap()
-            }
-        }
-
+        // 거리는 HealthKit에서 수집 (HKLiveWorkoutBuilderDelegate)
         lastLocation = location
     }
     

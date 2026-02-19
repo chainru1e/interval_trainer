@@ -9,5 +9,14 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>러닝 중 거리, 페이스, 경로를 기록하기 위해 위치 정보가 필요합니다.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>운동 중 심박수, 칼로리, 거리 데이터를 기록하기 위해 건강 데이터 접근이 필요합니다.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>운동 기록을 건강 앱에 저장하기 위해 건강 데이터 쓰기 권한이 필요합니다.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>workout-processing</string>
+	</array>
 </dict>
 </plist>
