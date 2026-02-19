@@ -41,7 +41,7 @@ final class AuthManager: NSObject, ObservableObject {
         isLoading = true
     }
 
-    // MARK: - 소셜 로그인 (네이버, 카카오, 구글)
+    // MARK: - 소셜 로그인 (카카오, 구글)
 
     /// 소셜 로그인 공통 처리: 각 SDK에서 받은 토큰으로 백엔드 인증
     func signInWithSocialProvider(provider: String, accessToken: String) {
@@ -54,8 +54,6 @@ final class AuthManager: NSObject, ObservableObject {
 
                 let endpoint: AuthEndpoint
                 switch provider {
-                case "NAVER":
-                    endpoint = .loginWithNaver(request)
                 case "KAKAO":
                     endpoint = .loginWithKakao(request)
                 case "GOOGLE":

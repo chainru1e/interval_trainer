@@ -2,7 +2,6 @@ import Foundation
 
 enum AuthEndpoint: APIEndpoint {
     case loginWithApple(AuthRequestDTO)
-    case loginWithNaver(SocialAuthRequest)
     case loginWithKakao(SocialAuthRequest)
     case loginWithGoogle(SocialAuthRequest)
     case refresh(token: String)
@@ -11,8 +10,6 @@ enum AuthEndpoint: APIEndpoint {
         switch self {
         case .loginWithApple:
             return "/api/auth/apple"
-        case .loginWithNaver:
-            return "/api/auth/naver"
         case .loginWithKakao:
             return "/api/auth/kakao"
         case .loginWithGoogle:
@@ -34,8 +31,7 @@ enum AuthEndpoint: APIEndpoint {
         switch self {
         case .loginWithApple(let request):
             return request
-        case .loginWithNaver(let request),
-             .loginWithKakao(let request),
+        case .loginWithKakao(let request),
              .loginWithGoogle(let request):
             return request
         case .refresh(let token):

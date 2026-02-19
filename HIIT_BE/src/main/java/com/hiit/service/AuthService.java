@@ -52,23 +52,6 @@ public class AuthService {
         return buildAuthResponse(user, isNewUser);
     }
 
-    // ========== 네이버 로그인 ==========
-
-    @Transactional
-    public AuthResponse loginWithNaver(SocialAuthRequest request) {
-        // 네이버 프로필 API 호출
-        Map<String, Object> profile = fetchNaverProfile(request.getAccessToken());
-
-        @SuppressWarnings("unchecked")
-        Map<String, Object> response = (Map<String, Object>) profile.get("response");
-        String naverId = (String) response.get("id");
-        String nickname = (String) response.get("nickname");
-        String email = (String) response.get("email");
-        String profileImage = (String) response.get("profile_image");
-
-        return findOrCreateSocialUser("NAVER", naverId, nickname, email, profileImage);
-    }
-
     // ========== 카카오 로그인 ==========
 
     @Transactional
@@ -176,19 +159,6 @@ public class AuthService {
     }
 
     // ========== 외부 API 호출 ==========
-
-    @SuppressWarnings("unchecked")
-    private Map<String, Object> fetchNaverProfile(String accessToken) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth(accessToken);
-        HttpEntity<Void> entity = new HttpEntity<>(headers);
-
-        ResponseEntity<Map> response = restTemplate.exchange(
-                "https://openapi.naver.com/v1/nid/me",
-                HttpMethod.GET, entity, Map.class);
-
-        return response.getBody();
-    }
 
     @SuppressWarnings("unchecked")
     private Map<String, Object> fetchKakaoProfile(String accessToken) {

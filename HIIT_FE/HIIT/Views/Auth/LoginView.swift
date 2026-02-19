@@ -93,17 +93,6 @@ struct LoginView: View {
                                 // authManager.signInWithSocialProvider(provider: "KAKAO", accessToken: token)
                             }
 
-                            // 네이버 로그인
-                            socialLoginButton(
-                                title: "네이버로 시작하기",
-                                iconName: "n.circle.fill",
-                                bgColor: Color(red: 3/255, green: 199/255, blue: 90/255),
-                                textColor: .white
-                            ) {
-                                // TODO: 네이버 SDK 로그인 → accessToken 받은 후 호출
-                                // authManager.signInWithSocialProvider(provider: "NAVER", accessToken: token)
-                            }
-
                             // 구글 로그인
                             socialLoginButton(
                                 title: "Google로 시작하기",

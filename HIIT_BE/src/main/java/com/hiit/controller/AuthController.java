@@ -27,16 +27,6 @@ public class AuthController {
     }
 
     /**
-     * 네이버 로그인
-     * POST /api/auth/naver
-     */
-    @PostMapping("/naver")
-    public ResponseEntity<AuthResponse> loginWithNaver(@Valid @RequestBody SocialAuthRequest request) {
-        AuthResponse response = authService.loginWithNaver(request);
-        return ResponseEntity.ok(response);
-    }
-
-    /**
      * 카카오 로그인
      * POST /api/auth/kakao
      */
