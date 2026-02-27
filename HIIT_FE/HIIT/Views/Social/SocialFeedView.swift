@@ -2,12 +2,15 @@ import SwiftUI
 
 struct SocialFeedView: View {
     @EnvironmentObject var authManager: AuthManager
+    @SwiftUI.Environment(\.scenePhase) private var scenePhase
     @State private var feedItems: [SocialFeedItem] = []
     @State private var isLoading = true
     @State private var currentPage = 0
     @State private var hasMorePages = true
     @State private var isOffline = false
     @State private var showFollowList = false
+    @State private var sseClient = SSEClient()
+    @State private var sseTask: Task<Void, Never>?
     private let pageSize = 20
 
     var body: some View {
@@ -44,6 +47,21 @@ struct SocialFeedView: View {
         }
         .onAppear {
             loadFeed()
+            startSSE()
+        }
+        .onDisappear {
+            stopSSE()
+        }
+        .onChange(of: scenePhase) { newPhase in
+            switch newPhase {
+            case .active:
+                startSSE()
+                Task { await refreshFeed() }
+            case .background, .inactive:
+                stopSSE()
+            @unknown default:
+                break
+            }
         }
     }
 
@@ -223,6 +241,34 @@ struct SocialFeedView: View {
             Spacer()
         }
         .padding(.horizontal)
+    }
+
+    // MARK: - SSE (실시간 피드)
+
+    private func startSSE() {
+        guard authManager.isAuthenticated, !authManager.isGuest, sseTask == nil else { return }
+
+        sseTask = Task {
+            let stream = await sseClient.connect()
+            for await event in stream {
+                switch event {
+                case .newWorkout(let item):
+                    // 중복 방지
+                    guard !feedItems.contains(where: { $0.workoutId == item.workoutId }) else { continue }
+                    withAnimation(.spring(duration: 0.3)) {
+                        feedItems.insert(item, at: 0)
+                    }
+                case .connected, .heartbeat:
+                    break
+                }
+            }
+        }
+    }
+
+    private func stopSSE() {
+        sseTask?.cancel()
+        sseTask = nil
+        Task { await sseClient.disconnect() }
     }
 
     // MARK: - Data Loading

@@ -9,7 +9,9 @@ import com.hiit.exception.AccessDeniedException;
 import com.hiit.exception.EntityNotFoundException;
 import com.hiit.repository.UserRepository;
 import com.hiit.repository.WorkoutRepository;
+import com.hiit.event.WorkoutCompletedEvent;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,7 @@ public class WorkoutService {
     private final WorkoutRepository workoutRepository;
     private final UserRepository userRepository;
     private final GoalService goalService;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * 운동 기록 저장
@@ -67,6 +70,9 @@ public class WorkoutService {
 
         // 목표 진행률 업데이트
         goalService.updateGoalProgress(userId, saved);
+
+        // SSE: 상호 팔로워에게 실시간 피드 이벤트 발행
+        eventPublisher.publishEvent(new WorkoutCompletedEvent(userId, saved));
 
         return WorkoutResponse.from(saved);
     }
