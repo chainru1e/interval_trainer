@@ -54,7 +54,7 @@ struct IntervalRunningView: View {
 
     // UI state
     @State private var showLapBanner = false
-    @State private var lapBannerMessage = ""
+    @State private var lastLapRecord: LapRecord?
     @State private var lapBannerColor: Color = .clear
     @State private var showPaceAlert = false
     @State private var paceAlertMessage = ""
@@ -482,25 +482,57 @@ struct IntervalRunningView: View {
     // MARK: - Lap Banner
 
     private var lapBanner: some View {
-        HStack(spacing: Theme.Layout.spacingM) {
-            Image(systemName: "flag.checkered")
-                .font(.system(size: Theme.FontSize.body, weight: .bold))
-                .foregroundColor(.white)
+        Group {
+            if let lap = lastLapRecord {
+                HStack(spacing: 0) {
+                    // LAP 번호
+                    Text("LAP \(lap.number)")
+                        .font(Theme.Fonts.subtitle(Theme.FontSize.bodySmall))
+                        .foregroundColor(.white.opacity(0.9))
 
-            Text(lapBannerMessage)
-                .font(Theme.Fonts.subtitle(Theme.FontSize.bodySmall))
-                .foregroundColor(.white)
+                    Spacer()
 
-            Spacer()
+                    // 거리
+                    Text(String(format: "%.0fm", lap.distance))
+                        .font(Theme.Fonts.metricSmall(Theme.FontSize.bodySmall))
+                        .foregroundColor(.white.opacity(0.85))
+
+                    // 구분선
+                    Rectangle()
+                        .fill(.white.opacity(0.3))
+                        .frame(width: 1, height: Theme.FontSize.body)
+                        .padding(.horizontal, Theme.Layout.spacingM)
+
+                    // 랩 페이스 (핵심 정보 - 강조)
+                    Text(formatPace(lap.averagePace))
+                        .font(Theme.Fonts.metric(Theme.FontSize.subtitle))
+                        .foregroundColor(.white)
+
+                    Text("/km")
+                        .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
+                        .foregroundColor(.white.opacity(0.7))
+
+                    // 구분선
+                    Rectangle()
+                        .fill(.white.opacity(0.3))
+                        .frame(width: 1, height: Theme.FontSize.body)
+                        .padding(.horizontal, Theme.Layout.spacingM)
+
+                    // 랩 시간
+                    Text(formatTime(lap.duration))
+                        .font(Theme.Fonts.metricSmall(Theme.FontSize.bodySmall))
+                        .foregroundColor(.white.opacity(0.85))
+                }
+                .padding(.horizontal, Theme.Layout.paddingH)
+                .padding(.vertical, Theme.Layout.spacingCardInner)
+                .background(
+                    RoundedRectangle(cornerRadius: Theme.Radius.large)
+                        .fill(lapBannerColor.opacity(0.85))
+                )
+                .padding(.horizontal, Theme.Layout.paddingH)
+                .padding(.top, Theme.Layout.spacingS)
+            }
         }
-        .padding(.horizontal, Theme.Layout.paddingH)
-        .padding(.vertical, Theme.Layout.spacingCardInner)
-        .background(
-            RoundedRectangle(cornerRadius: Theme.Radius.large)
-                .fill(lapBannerColor.opacity(0.85))
-        )
-        .padding(.horizontal, Theme.Layout.paddingH)
-        .padding(.top, Theme.Layout.spacingS)
     }
 
     // MARK: - Pace Alert Banner
@@ -598,9 +630,7 @@ struct IntervalRunningView: View {
         )
 
         // Show banner
-        let phaseEmoji = currentPhase.emoji
-        let phaseLabel = currentPhase.label
-        lapBannerMessage = "\(phaseEmoji) \(phaseLabel) #\(currentSet) — \(String(format: "%.0fm", lapDist))"
+        lastLapRecord = lap
         lapBannerColor = currentPhase.color
 
         withAnimation(Theme.Animation.springy) {
