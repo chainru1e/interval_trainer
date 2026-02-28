@@ -76,15 +76,15 @@ struct WorkoutDetailView: View {
             GridItem(.flexible()),
             GridItem(.flexible())
         ], spacing: Theme.Layout.spacingM) {
-            detailMetric(label: "거리", value: workout.formattedDistance, color: Theme.Colors.neonCyan)
-            detailMetric(label: "시간", value: workout.formattedDuration, color: Theme.Colors.neonGreen)
+            detailMetric(label: "거리", value: workout.formattedDistance, color: Theme.Colors.neonOrange)
+            detailMetric(label: "시간", value: workout.formattedDuration, color: Theme.Colors.neonOrange)
             detailMetric(label: "페이스", value: workout.formattedPace, color: Theme.Colors.neonOrange)
 
             if workout.averageHeartRate > 0 {
                 detailMetric(label: "심박수", value: "\(workout.averageHeartRate) bpm", color: Theme.Colors.neonRed)
             }
             if workout.totalCalories > 0 {
-                detailMetric(label: "칼로리", value: String(format: "%.0f kcal", workout.totalCalories), color: Theme.Colors.neonYellow)
+                detailMetric(label: "칼로리", value: String(format: "%.0f kcal", workout.totalCalories), color: Theme.Colors.neonOrange)
             }
         }
     }

@@ -44,17 +44,17 @@ enum Theme {
         }
         static var verticalScale: CGFloat { screenHeight / referenceHeight }
 
-        // MARK: Spacing
+        // MARK: Spacing (generous whitespace — Nike-inspired)
         static var spacingXXS: CGFloat { 2 * scale }
         static var spacingXS: CGFloat { 4 * scale }
         static var spacingIconText: CGFloat { 6 * scale }
         static var spacingS: CGFloat { 8 * scale }
-        static var spacingM: CGFloat { 12 * scale }
-        static var spacingCardInner: CGFloat { 14 * scale }
-        static var spacingL: CGFloat { 16 * scale }
-        static var spacingXL: CGFloat { 24 * scale }
-        static var spacingXXL: CGFloat { 32 * scale }
-        static var spacingHuge: CGFloat { 40 * scale }
+        static var spacingM: CGFloat { 14 * scale }
+        static var spacingCardInner: CGFloat { 16 * scale }
+        static var spacingL: CGFloat { 20 * scale }
+        static var spacingXL: CGFloat { 28 * scale }
+        static var spacingXXL: CGFloat { 40 * scale }
+        static var spacingHuge: CGFloat { 48 * scale }
 
         // MARK: Padding
         static var paddingH: CGFloat { 20 * scale }
@@ -86,7 +86,7 @@ enum Theme {
 
         // MARK: Running controls
         static var controlButtonSmall: CGFloat { 64 * scale }
-        static var controlButtonLarge: CGFloat { 80 * scale }
+        static var controlButtonLarge: CGFloat { 96 * scale }
         static var controlSpacing: CGFloat { 36 * scale }
         static var preStartCircle: CGFloat { 120 * scale }
         static var progressBarHeight: CGFloat { 6 * scale }
@@ -136,14 +136,18 @@ enum Theme {
         static let cardBackground = Color(hex: "16162A")
         static let surfaceLight = Color.white.opacity(0.06)
 
-        // Accent Colors (per workout type)
+        // Primary Accent
         static let neonOrange = Color(hex: "FF6B35")
         static let neonCyan = Color(hex: "00E5FF")
-        static let neonPurple = Color(hex: "B388FF")
+
+        // Semantic only (used sparingly)
         static let neonGreen = Color(hex: "69F0AE")
         static let neonRed = Color(hex: "FF5252")
-        static let neonYellow = Color(hex: "FFD740")
-        static let neonPink = Color(hex: "FF80AB")
+
+        // Deprecated → mapped to primary accents for minimal palette
+        static let neonPurple = neonCyan
+        static let neonYellow = neonOrange
+        static let neonPink = neonOrange
 
         // Text
         static let textPrimary = Color.white
@@ -152,7 +156,7 @@ enum Theme {
 
         // Semantic
         static let success = neonGreen
-        static let warning = neonYellow
+        static let warning = neonOrange
         static let error = neonRed
     }
 
@@ -174,7 +178,7 @@ enum Theme {
         )
 
         static let purpleGlow = LinearGradient(
-            colors: [Colors.neonPurple, Colors.neonPurple.opacity(0.6)],
+            colors: [Colors.neonCyan, Colors.neonCyan.opacity(0.6)],
             startPoint: .topLeading, endPoint: .bottomTrailing
         )
 
@@ -184,12 +188,12 @@ enum Theme {
         )
 
         static let fireGradient = LinearGradient(
-            colors: [Colors.neonOrange, Colors.neonRed, Colors.neonPink],
+            colors: [Colors.neonOrange, Colors.neonRed],
             startPoint: .topLeading, endPoint: .bottomTrailing
         )
 
         static let iceGradient = LinearGradient(
-            colors: [Colors.neonCyan, Colors.neonPurple],
+            colors: [Colors.neonCyan, Colors.neonCyan.opacity(0.6)],
             startPoint: .topLeading, endPoint: .bottomTrailing
         )
 

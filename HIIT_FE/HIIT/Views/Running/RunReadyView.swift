@@ -4,6 +4,7 @@ struct RunReadyView: View {
     @State private var showIntervalSetup = false
     @State private var intervalConfig = IntervalConfig.loadLast()
     @State private var animateContent = false
+    @State private var showTips = false
 
     var body: some View {
         ZStack {
@@ -47,7 +48,7 @@ struct RunReadyView: View {
                     .offset(y: animateContent ? 0 : 30)
                     .opacity(animateContent ? 1 : 0)
 
-                // Quick Start Button
+                // Quick Start Button — large CTA
                 Button {
                     withAnimation(Theme.Animation.springy) {
                         showIntervalSetup = true
@@ -55,22 +56,17 @@ struct RunReadyView: View {
                 } label: {
                     HStack(spacing: Theme.Layout.spacingM) {
                         Image(systemName: "bolt.fill")
-                            .font(.system(size: Theme.FontSize.metricSmall, weight: .bold))
-                            .foregroundStyle(Theme.Gradients.fireGradient)
+                            .font(.system(size: Theme.FontSize.title, weight: .bold))
 
-                        Text("인터벌 설정")
-                            .font(Theme.Fonts.subtitle(Theme.FontSize.subtitle))
-                            .foregroundColor(Theme.Colors.textPrimary)
-
-                        Spacer()
-
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: Theme.FontSize.captionLarge, weight: .semibold))
-                            .foregroundColor(Theme.Colors.neonOrange)
+                        Text("인터벌 시작하기")
+                            .font(Theme.Fonts.subtitle(Theme.FontSize.metricSmall))
                     }
-                    .padding(Theme.Layout.paddingH)
-                    .glassBackground()
-                    .neonBorder(Theme.Colors.neonOrange)
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 64)
+                    .background(Theme.Gradients.fireGradient)
+                    .cornerRadius(Theme.Radius.xlarge)
+                    .shadow(color: Theme.Colors.neonOrange.opacity(0.5), radius: 20, y: 4)
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, Theme.Layout.paddingH)
@@ -170,18 +166,34 @@ struct RunReadyView: View {
 
     private var tipsSection: some View {
         VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
-            Text("인터벌 트레이닝 팁")
-                .font(Theme.Fonts.subtitle())
-                .foregroundColor(Theme.Colors.textPrimary)
-
-            VStack(spacing: Theme.Layout.spacingS) {
-                tipRow(icon: "heart.fill", text: "충분한 워밍업 후 시작하세요", color: Theme.Colors.neonRed)
-                tipRow(icon: "wind", text: "회복 구간에서는 완전히 멈추지 마세요", color: Theme.Colors.neonCyan)
-                tipRow(icon: "chart.line.uptrend.xyaxis", text: "점진적으로 세트 수를 늘려보세요", color: Theme.Colors.neonGreen)
-                tipRow(icon: "moon.fill", text: "충분한 휴식으로 회복하세요", color: Theme.Colors.neonPurple)
+            Button {
+                withAnimation(Theme.Animation.smooth) {
+                    showTips.toggle()
+                }
+            } label: {
+                HStack {
+                    Text("인터벌 트레이닝 팁")
+                        .font(Theme.Fonts.subtitle())
+                        .foregroundColor(Theme.Colors.textPrimary)
+                    Spacer()
+                    Image(systemName: showTips ? "chevron.up" : "chevron.down")
+                        .font(.system(size: Theme.FontSize.captionLarge, weight: .semibold))
+                        .foregroundColor(Theme.Colors.textTertiary)
+                }
             }
-            .padding(Theme.Layout.spacingL)
-            .glassBackground()
+            .buttonStyle(.plain)
+
+            if showTips {
+                VStack(spacing: Theme.Layout.spacingS) {
+                    tipRow(icon: "heart.fill", text: "충분한 워밍업 후 시작하세요", color: Theme.Colors.neonOrange)
+                    tipRow(icon: "wind", text: "회복 구간에서는 완전히 멈추지 마세요", color: Theme.Colors.neonCyan)
+                    tipRow(icon: "chart.line.uptrend.xyaxis", text: "점진적으로 세트 수를 늘려보세요", color: Theme.Colors.neonOrange)
+                    tipRow(icon: "moon.fill", text: "충분한 휴식으로 회복하세요", color: Theme.Colors.neonCyan)
+                }
+                .padding(Theme.Layout.spacingL)
+                .glassBackground()
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
         }
     }
 

@@ -67,51 +67,54 @@ struct HomeView: View {
     private var analysisSection: some View {
         VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
             Text("인터벌 분석")
-                .font(Theme.Fonts.subtitle())
+                .font(Theme.Fonts.subtitle(Theme.FontSize.metricSmall))
                 .foregroundColor(Theme.Colors.textPrimary)
                 .padding(.horizontal)
 
-            LazyVGrid(columns: [
-                GridItem(.flexible(), spacing: Theme.Layout.spacingM),
-                GridItem(.flexible(), spacing: Theme.Layout.spacingM)
-            ], spacing: Theme.Layout.spacingM) {
-                AnalysisCardView(
-                    title: "VO2max",
-                    value: analysis.vo2max.map { String(format: "%.1f", $0) },
-                    unit: "ml/kg/min",
-                    grade: analysis.vo2maxGrade,
-                    icon: "lungs",
-                    color: Theme.Colors.neonCyan
-                )
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: Theme.Layout.spacingM) {
+                    AnalysisCardView(
+                        title: "VO2max",
+                        value: analysis.vo2max.map { String(format: "%.1f", $0) },
+                        unit: "ml/kg/min",
+                        grade: analysis.vo2maxGrade,
+                        icon: "lungs",
+                        color: Theme.Colors.neonOrange
+                    )
+                    .frame(width: Theme.Layout.scaled(160))
 
-                AnalysisCardView(
-                    title: "젖산역치",
-                    value: analysis.formattedLactateThreshold,
-                    unit: "페이스",
-                    grade: analysis.lactateThreshold != nil ? "역치 페이스" : nil,
-                    icon: "bolt.heart",
-                    color: Theme.Colors.neonOrange
-                )
+                    AnalysisCardView(
+                        title: "젖산역치",
+                        value: analysis.formattedLactateThreshold,
+                        unit: "페이스",
+                        grade: analysis.lactateThreshold != nil ? "역치 페이스" : nil,
+                        icon: "bolt.heart",
+                        color: Theme.Colors.neonOrange
+                    )
+                    .frame(width: Theme.Layout.scaled(160))
 
-                AnalysisCardView(
-                    title: "러닝 이코노미",
-                    value: analysis.runningEconomy.map { String(format: "%.1f", $0) },
-                    unit: "ml/kg/km",
-                    grade: analysis.runningEconomy != nil ? "효율성" : nil,
-                    icon: "gauge.with.dots.needle.33percent",
-                    color: Theme.Colors.neonGreen
-                )
+                    AnalysisCardView(
+                        title: "러닝 이코노미",
+                        value: analysis.runningEconomy.map { String(format: "%.1f", $0) },
+                        unit: "ml/kg/km",
+                        grade: analysis.runningEconomy != nil ? "효율성" : nil,
+                        icon: "gauge.with.dots.needle.33percent",
+                        color: Theme.Colors.neonOrange
+                    )
+                    .frame(width: Theme.Layout.scaled(160))
 
-                AnalysisCardView(
-                    title: "트레이닝 효과",
-                    value: analysis.trainingEffect.map { String(format: "%.1f", $0) },
-                    unit: "/ 5.0",
-                    grade: analysis.trainingEffectGrade,
-                    icon: "chart.line.uptrend.xyaxis",
-                    color: Theme.Colors.neonPurple
-                )
+                    AnalysisCardView(
+                        title: "트레이닝 효과",
+                        value: analysis.trainingEffect.map { String(format: "%.1f", $0) },
+                        unit: "/ 5.0",
+                        grade: analysis.trainingEffectGrade,
+                        icon: "chart.line.uptrend.xyaxis",
+                        color: Theme.Colors.neonOrange
+                    )
+                    .frame(width: Theme.Layout.scaled(160))
+                }
+                .padding(.horizontal)
             }
-            .padding(.horizontal)
         }
     }
 
@@ -120,7 +123,7 @@ struct HomeView: View {
     private var calendarSection: some View {
         VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
             Text("운동 캘린더")
-                .font(Theme.Fonts.subtitle())
+                .font(Theme.Fonts.subtitle(Theme.FontSize.metricSmall))
                 .foregroundColor(Theme.Colors.textPrimary)
                 .padding(.horizontal)
 
@@ -135,7 +138,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: Theme.Layout.spacingM) {
             HStack {
                 Text("최근 인터벌")
-                    .font(Theme.Fonts.subtitle())
+                    .font(Theme.Fonts.subtitle(Theme.FontSize.metricSmall))
                     .foregroundColor(Theme.Colors.textPrimary)
 
                 Spacer()

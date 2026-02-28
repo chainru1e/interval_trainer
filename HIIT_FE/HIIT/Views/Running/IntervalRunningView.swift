@@ -334,13 +334,13 @@ struct IntervalRunningView: View {
                 label: "평균 페이스",
                 value: formatPace(workoutManager.averagePace),
                 unit: "/km",
-                color: Theme.Colors.neonPurple
+                color: Theme.Colors.textSecondary
             )
             metricCell(
                 label: "총 거리",
                 value: String(format: "%.2f", workoutManager.totalDistance / 1000),
                 unit: "km",
-                color: Theme.Colors.neonGreen
+                color: Theme.Colors.textSecondary
             )
             metricCell(
                 label: "목표 차이",
@@ -470,11 +470,11 @@ struct IntervalRunningView: View {
                     Text("종료")
                         .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
                 }
-                .foregroundColor(Theme.Colors.neonYellow)
+                .foregroundColor(Theme.Colors.neonOrange)
                 .frame(width: Theme.Layout.controlButtonSmall, height: Theme.Layout.controlButtonSmall)
-                .background(Theme.Colors.neonYellow.opacity(0.15))
+                .background(Theme.Colors.neonOrange.opacity(0.15))
                 .clipShape(Circle())
-                .overlay(Circle().stroke(Theme.Colors.neonYellow.opacity(0.3), lineWidth: 2))
+                .overlay(Circle().stroke(Theme.Colors.neonOrange.opacity(0.3), lineWidth: 2))
             }
         }
     }
@@ -517,7 +517,7 @@ struct IntervalRunningView: View {
         .padding(.vertical, Theme.Layout.scaled(10))
         .background(
             Capsule()
-                .fill(Theme.Colors.neonYellow)
+                .fill(Theme.Colors.neonOrange)
         )
     }
 
@@ -721,7 +721,7 @@ struct IntervalRunningView: View {
         if diffSec <= Double(config.paceAlertThreshold) {
             return Theme.Colors.neonGreen
         } else {
-            return Theme.Colors.neonYellow
+            return Theme.Colors.neonOrange
         }
     }
 }
