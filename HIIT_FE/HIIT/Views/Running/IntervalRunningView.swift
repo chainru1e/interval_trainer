@@ -42,6 +42,7 @@ struct IntervalRunningView: View {
 
     // MARK: - State
     @StateObject private var workoutManager = iPhoneWorkoutManager()
+    @ObservedObject private var appSettings = iPhoneAppSettings.shared
     private let voiceManager = VoiceFeedbackManager.shared
     @State private var isStarted = false
     @State private var isPaused = false
@@ -51,6 +52,12 @@ struct IntervalRunningView: View {
     @State private var currentPhase: IntervalPhase = .sprint
     @State private var currentSet: Int = 1
     @State private var completedLaps: [LapRecord] = []
+
+    // Lap time tracking
+    @State private var lapStartTime: Date?
+    @State private var currentLapElapsed: TimeInterval = 0
+    @State private var lapPausedDuration: TimeInterval = 0
+    @State private var lapPauseStart: Date?
 
     // UI state
     @State private var showLapBanner = false
@@ -195,67 +202,21 @@ struct IntervalRunningView: View {
             phaseHeader
                 .padding(.top, Theme.Layout.spacingL)
 
-            // Current Lap Distance (Hero)
-            VStack(spacing: Theme.Layout.spacingXS) {
-                Text(String(format: "%.0f", workoutManager.currentLapDistance))
-                    .font(Theme.Fonts.hero(Theme.FontSize.heroLarge))
-                    .foregroundColor(currentPhase.color)
-                    .monospacedDigit()
-                    .shadow(color: currentPhase.color.opacity(0.3), radius: 12)
-                    .contentTransition(.numericText())
-
-                HStack(spacing: Theme.Layout.spacingXS) {
-                    Text("/ \(config.sprintDistance)m")
-                        .font(Theme.Fonts.metricSmall(Theme.FontSize.body))
-                        .foregroundColor(Theme.Colors.textTertiary)
-                }
-            }
-            .padding(.top, Theme.Layout.spacingS)
-
             // Progress bar for current lap
             lapProgressBar
                 .padding(.horizontal, Theme.Layout.paddingHLarge)
                 .padding(.top, Theme.Layout.spacingS)
 
-            Spacer()
-
-            // 2x2 Metrics Grid
-            metricsGrid
-                .padding(.horizontal, Theme.Layout.paddingH)
-
-            Spacer()
-
-            // Heart Rate Zone + Set Counter
-            HStack(spacing: Theme.Layout.spacingL) {
-                // Heart Rate
-                HStack(spacing: Theme.Layout.spacingS) {
-                    Image(systemName: "heart.fill")
-                        .font(.system(size: Theme.FontSize.captionLarge))
-                        .foregroundColor(Theme.Colors.neonRed)
-                    Text(workoutManager.heartRate > 0 ? "\(Int(workoutManager.heartRate))" : "--")
-                        .font(Theme.Fonts.metricSmall(Theme.FontSize.subtitle))
-                        .foregroundColor(Theme.Colors.textPrimary)
-                    Text("bpm")
-                        .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
-                        .foregroundColor(Theme.Colors.textTertiary)
-                }
-
-                Spacer()
-
-                // Set Counter
-                HStack(spacing: Theme.Layout.spacingXS) {
-                    Text("\(currentSet)")
-                        .font(Theme.Fonts.metric(Theme.FontSize.title))
-                        .foregroundColor(currentPhase.color)
-                    Text("/\(config.totalSets)")
-                        .font(Theme.Fonts.metricSmall(Theme.FontSize.body))
-                        .foregroundColor(Theme.Colors.textTertiary)
-                    Text("세트")
-                        .font(Theme.Fonts.caption(Theme.FontSize.caption))
-                        .foregroundColor(Theme.Colors.textTertiary)
-                }
+            // Adaptive Data Grid
+            GeometryReader { geo in
+                iPhoneAdaptiveDataGrid(
+                    fields: appSettings.intervalDataFields,
+                    context: buildDataContext(),
+                    availableWidth: geo.size.width,
+                    availableHeight: geo.size.height
+                )
             }
-            .padding(.horizontal, Theme.Layout.scaled(28))
+            .padding(.top, Theme.Layout.spacingXS)
 
             // Timer
             Text(formatTime(workoutManager.elapsedTime))
@@ -315,63 +276,6 @@ struct IntervalRunningView: View {
             }
         }
         .frame(height: Theme.Layout.progressBarHeight)
-    }
-
-    // MARK: - Metrics Grid
-
-    private var metricsGrid: some View {
-        LazyVGrid(columns: [
-            GridItem(.flexible()),
-            GridItem(.flexible())
-        ], spacing: Theme.Layout.spacingCardInner) {
-            metricCell(
-                label: "페이스",
-                value: formatPace(workoutManager.currentPace),
-                unit: "/km",
-                color: currentPhase.color
-            )
-            metricCell(
-                label: "평균 페이스",
-                value: formatPace(workoutManager.averagePace),
-                unit: "/km",
-                color: Theme.Colors.textSecondary
-            )
-            metricCell(
-                label: "총 거리",
-                value: String(format: "%.2f", workoutManager.totalDistance / 1000),
-                unit: "km",
-                color: Theme.Colors.textSecondary
-            )
-            metricCell(
-                label: "목표 차이",
-                value: paceDiffString(),
-                unit: "초",
-                color: paceDiffColor()
-            )
-        }
-    }
-
-    private func metricCell(label: String, value: String, unit: String, color: Color) -> some View {
-        VStack(spacing: Theme.Layout.spacingIconText) {
-            Text(label)
-                .font(Theme.Fonts.caption(Theme.FontSize.caption))
-                .foregroundColor(Theme.Colors.textSecondary)
-
-            HStack(alignment: .lastTextBaseline, spacing: Theme.Layout.spacingXXS) {
-                Text(value)
-                    .font(Theme.Fonts.metric(Theme.Layout.scaled(30)))
-                    .foregroundColor(Theme.Colors.textPrimary)
-                    .shadow(color: color.opacity(0.3), radius: 6)
-                    .monospacedDigit()
-
-                Text(unit)
-                    .font(Theme.Fonts.caption(Theme.FontSize.unitLabel))
-                    .foregroundColor(Theme.Colors.textTertiary)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, Theme.Layout.spacingCardInner)
-        .glassBackground()
     }
 
     // MARK: - Control Buttons
@@ -557,10 +461,17 @@ struct IntervalRunningView: View {
 
     private func startTracking() {
         workoutManager.startTracking()
+        lapStartTime = Date()
+        currentLapElapsed = 0
+        lapPausedDuration = 0
         voiceManager.announceIntervalStart(sets: config.totalSets, distance: config.sprintDistance)
         // 자동 랩 + 페이스 알림 체크용 타이머
         autoLapTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
             Task { @MainActor in
+                // Lap time update
+                if let start = lapStartTime {
+                    currentLapElapsed = Date().timeIntervalSince(start) - lapPausedDuration
+                }
                 // Auto-lap check
                 if workoutManager.currentLapDistance >= Double(config.sprintDistance) {
                     recordLap()
@@ -579,6 +490,7 @@ struct IntervalRunningView: View {
 
     private func pauseTracking() {
         workoutManager.pause()
+        lapPauseStart = Date()
         voiceManager.announcePause()
         autoLapTimer?.invalidate()
         autoLapTimer = nil
@@ -586,9 +498,17 @@ struct IntervalRunningView: View {
 
     private func resumeTracking() {
         workoutManager.resume()
+        if let pauseStart = lapPauseStart {
+            lapPausedDuration += Date().timeIntervalSince(pauseStart)
+        }
+        lapPauseStart = nil
         voiceManager.announceResume()
         autoLapTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
             Task { @MainActor in
+                // Lap time update
+                if let start = lapStartTime {
+                    currentLapElapsed = Date().timeIntervalSince(start) - lapPausedDuration
+                }
                 if workoutManager.currentLapDistance >= Double(config.sprintDistance) {
                     recordLap()
                 }
@@ -646,6 +566,10 @@ struct IntervalRunningView: View {
 
         // Toggle phase
         workoutManager.resetLapDistance()
+        lapStartTime = Date()
+        currentLapElapsed = 0
+        lapPausedDuration = 0
+        lapPauseStart = nil
         if currentPhase == .sprint {
             currentPhase = .recovery
             voiceManager.announcePhaseChange(toSprint: false, setNumber: currentSet, totalSets: config.totalSets)
@@ -753,5 +677,31 @@ struct IntervalRunningView: View {
         } else {
             return Theme.Colors.neonOrange
         }
+    }
+
+    // MARK: - Data Context
+
+    private func buildDataContext() -> IntervalDataContext {
+        IntervalDataContext(
+            lapTime: currentLapElapsed,
+            lapDistance: workoutManager.currentLapDistance,
+            sprintDistance: config.sprintDistance,
+            totalSets: config.totalSets,
+            currentSet: currentSet,
+            currentPhase: currentPhase,
+            pace: workoutManager.currentPace,
+            avgPace: workoutManager.averagePace,
+            totalDistance: workoutManager.totalDistance,
+            paceDiffSeconds: computePaceDiff(),
+            heartRate: workoutManager.heartRate,
+            duration: workoutManager.elapsedTime,
+            calories: workoutManager.totalCalories
+        )
+    }
+
+    private func computePaceDiff() -> Int {
+        guard workoutManager.currentPace > 0 else { return 0 }
+        let targetPace = currentPhase == .sprint ? config.sprintPace : config.recoveryPace
+        return Int((workoutManager.currentPace - targetPace) * 60)
     }
 }

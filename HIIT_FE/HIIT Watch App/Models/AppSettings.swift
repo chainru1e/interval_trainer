@@ -103,6 +103,16 @@ class AppSettings: ObservableObject {
         if let data = try? JSONEncoder().encode(clamped) {
             defaults.set(data, forKey: Keys.intervalDataFields)
         }
+        WatchSessionManager.shared.sendDataFieldsToPhone(clamped)
+    }
+
+    func updateFieldsFromSync(_ fields: [DataFieldType]) {
+        let clamped = Array(fields.prefix(6))
+        guard !clamped.isEmpty else { return }
+        intervalDataFields = clamped
+        if let data = try? JSONEncoder().encode(clamped) {
+            defaults.set(data, forKey: Keys.intervalDataFields)
+        }
     }
 
     // MARK: - Helper

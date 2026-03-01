@@ -7,6 +7,7 @@ struct IntervalSetupView: View {
     @State private var showDistancePicker = false
     @State private var showSprintPacePicker = false
     @State private var showRecoveryPacePicker = false
+    @State private var showDataFieldSettings = false
     @State private var animateIn = false
 
     var body: some View {
@@ -254,6 +255,28 @@ struct IntervalSetupView: View {
                     .offset(y: animateIn ? 0 : 70)
                     .opacity(animateIn ? 1 : 0)
 
+                    // Data Fields
+                    settingCard(
+                        icon: "square.grid.2x2",
+                        title: "화면 구성",
+                        color: Theme.Colors.neonCyan
+                    ) {
+                        Button {
+                            showDataFieldSettings = true
+                        } label: {
+                            HStack(spacing: Theme.Layout.spacingXS) {
+                                Text("\(iPhoneAppSettings.shared.intervalDataFields.count)개 필드")
+                                    .font(Theme.Fonts.metric(Theme.FontSize.titleLarge))
+                                    .foregroundColor(Theme.Colors.textPrimary)
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: Theme.FontSize.caption, weight: .semibold))
+                                    .foregroundColor(Theme.Colors.neonCyan)
+                            }
+                        }
+                    }
+                    .offset(y: animateIn ? 0 : 80)
+                    .opacity(animateIn ? 1 : 0)
+
                     // Summary Info
                     HStack(spacing: Theme.Layout.spacingL) {
                         infoTag(
@@ -317,6 +340,10 @@ struct IntervalSetupView: View {
                 color: Theme.Colors.neonRed,
                 paceSeconds: $config.sprintPaceSeconds
             )
+        }
+        // Data Field Settings Sheet
+        .sheet(isPresented: $showDataFieldSettings) {
+            iPhoneDataFieldSettingsView(isPresented: $showDataFieldSettings)
         }
         // Recovery Pace Picker Sheet
         .sheet(isPresented: $showRecoveryPacePicker) {

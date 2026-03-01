@@ -39,6 +39,37 @@ final class WatchSessionManager: NSObject, WCSessionDelegate {
         handleApplicationContext(applicationContext)
     }
 
+    /// iPhone에서 sendMessage로 보낸 데이터 수신
+    func session(_ session: WCSession, didReceiveMessage message: [String : Any]) {
+        handleSync(message)
+    }
+
+    /// iPhone에서 transferUserInfo로 보낸 데이터 수신
+    func session(_ session: WCSession, didReceiveUserInfo userInfo: [String : Any] = [:]) {
+        handleSync(userInfo)
+    }
+
+    // MARK: - Data Fields Sync (Watch → iPhone)
+
+    func sendDataFieldsToPhone(_ fields: [DataFieldType]) {
+        guard WCSession.default.activationState == .activated else { return }
+
+        let fieldStrings = fields.map { $0.rawValue }
+        let message: [String: Any] = [
+            "action": "syncDataFields",
+            "fields": fieldStrings
+        ]
+
+        if WCSession.default.isReachable {
+            WCSession.default.sendMessage(message, replyHandler: nil) { error in
+                print("[WatchSession] Failed to send data fields: \(error.localizedDescription)")
+                WCSession.default.transferUserInfo(message)
+            }
+        } else {
+            WCSession.default.transferUserInfo(message)
+        }
+    }
+
     // MARK: - Context 처리
 
     private func handleApplicationContext(_ context: [String: Any]) {
@@ -69,6 +100,24 @@ final class WatchSessionManager: NSObject, WCSessionDelegate {
 
         default:
             print("[WatchSession] Unknown action: \(action)")
+        }
+    }
+
+    // MARK: - Sync Handler
+
+    private func handleSync(_ context: [String: Any]) {
+        guard let action = context["action"] as? String else { return }
+
+        switch action {
+        case "syncDataFields":
+            guard let fieldStrings = context["fields"] as? [String] else { return }
+            let fields = fieldStrings.compactMap { DataFieldType(rawValue: $0) }
+            guard !fields.isEmpty else { return }
+            DispatchQueue.main.async {
+                AppSettings.shared.updateFieldsFromSync(fields)
+            }
+        default:
+            break
         }
     }
 }
